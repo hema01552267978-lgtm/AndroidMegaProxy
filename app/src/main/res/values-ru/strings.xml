@@ -644,4 +644,5 @@
     <string name="dashboard_settings">Настройки</string>
     <string name="dashboard_rate">Оценить</string>
     <string name="dashboard_developer_contact">Связаться с разработчиком</string>
+    <string name="dashboard_diagnostic_log">Журнал диагностики</string>
 </resources>
