@@ -423,6 +423,7 @@ internal fun MainScreen(
             Column(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
                     .background(Brush.radialGradient(colors = listOf(Color(0xFF351018), Color(0xFF100609), Color(0xFF030303)), radius = 1100f))
+                    .padding(horizontal = if (compactLayout) 12.dp else 18.dp, vertical = 10.dp)
                     .drawWithContent {
                         val glow = Color(0x55FF1830)
                         val center = androidx.compose.ui.geometry.Offset(size.width * 0.58f, size.height * 0.19f)
@@ -675,7 +676,7 @@ internal fun MainScreen(
                         }
                     },
                     enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                    modifier = Modifier.width(166.dp).height(166.dp),
+                    modifier = Modifier.width(if (compactLayout) 148.dp else 166.dp).height(if (compactLayout) 148.dp else 166.dp),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFD9001B), contentColor = Color.White,
                         disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
@@ -1054,7 +1055,7 @@ private fun NeonActionTile(
     onClick: () -> Unit,
 ) {
     Card(
-        modifier = modifier.heightIn(min = if (horizontal) 112.dp else 122.dp).clickable(onClick = onClick),
+        modifier = modifier.heightIn(min = if (horizontal) 112.dp else 122.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xF2080808)),
         border = BorderStroke(1.5.dp, when (emoji) {
