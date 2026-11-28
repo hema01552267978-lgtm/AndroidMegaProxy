@@ -664,7 +664,7 @@ internal fun MainScreen(
                     )
                 }
             }
-            Button(shape = RoundedCornerShape(30.dp),
+            Button(shape = RoundedCornerShape(60.dp),
                 onClick = {
                     if (alwaysOn) {
                         scope.launch { systemVpnStatus = withContext(net.megaproxy487.data.ConfigIoDispatcher) { readAlwaysOnVpnStatus(activity) } }
@@ -676,9 +676,9 @@ internal fun MainScreen(
                     }
                 },
                 enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                modifier = Modifier.fillMaxWidth().height(100.dp),
+                modifier = Modifier.fillMaxWidth().height(132.dp).padding(horizontal = 4.dp),
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFE00020), contentColor = Color.White,
+                    containerColor = Color(0xFFD9001B), contentColor = Color.White,
                     disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
                 ),
                 border = BorderStroke(2.dp, Color(0xFFFF6673)),
@@ -735,12 +735,12 @@ internal fun MainScreen(
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                NeonActionTile("🌐", "إعدادات السيرفر", "اختر أقرب خادم", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
-                NeonActionTile("🛡️", "إعدادات SSH", "SSH Payload", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🌐", "إعدادات السيرفر", "اختر أقرب خادم", Modifier.weight(1f), horizontal = true) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🛡️", "إعدادات SSH", "SSH Payload", Modifier.weight(1f), horizontal = true) { onEditProfile(activeProfile.id) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                NeonActionTile("⚡", "إعدادات Payload", "Payload مخصص", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
-                NeonActionTile("🛠️", "إعدادات متقدمة", "DNS والمزيد", Modifier.weight(1f)) { onOpenSettings() }
+                NeonActionTile("⚡", "إعدادات Payload", "Payload مخصص", Modifier.weight(1f), horizontal = true) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🛠️", "إعدادات متقدمة", "DNS والمزيد", Modifier.weight(1f), horizontal = true) { onOpenSettings() }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NeonActionTile("📤", "مشاركة", "التطبيق", Modifier.weight(1f)) {
@@ -969,27 +969,42 @@ private fun NeonActionTile(
     subtitle: String,
     modifier: Modifier = Modifier,
     onClick: () -> Unit,
+    horizontal: Boolean = false,
 ) {
     Card(
-        modifier = modifier.heightIn(min = 112.dp).clickable(onClick = onClick),
+        modifier = modifier.heightIn(min = if (horizontal) 112.dp else 122.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xF2080808)),
         border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
         elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
     ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(9.dp),
-        ) {
-            Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 35.sp))
-            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-                Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium,
+        if (horizontal) {
+            Row(
+                Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(9.dp),
+            ) {
+                Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 35.sp))
+                Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium,
+                        textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall,
+                        textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.White)
+            }
+        } else {
+            Column(
+                Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 10.dp),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 32.sp))
+                Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall,
                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
                 Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall,
                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.White)
         }
     }
 }
