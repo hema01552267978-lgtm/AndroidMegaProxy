@@ -39,5 +39,4 @@
     <string name="loading_configuration">جاري تحميل الإعدادات…</string>
     <string name="configure">إعداد</string>
     <string name="always_on_profile_help">يتم التحكم في هذا الاتصال من إعدادات VPN الدائمة في أندرويد.</string>
-    <string name="language_arabic">العربية</string>
 </resources>
