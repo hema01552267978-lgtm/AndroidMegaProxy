@@ -299,3 +299,5 @@ jobs:
     uses: ./.github/workflows/test-reports.yml
     with:
       artifact: '/^junit-(Android API 35)$/'
+
+# ELMALOO3N VPN: trigger a fresh full validation build for the reference-match branch.
