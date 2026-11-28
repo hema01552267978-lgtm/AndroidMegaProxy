@@ -590,8 +590,8 @@ internal fun MainScreen(
                     modifier = Modifier.width((maxWidth * 0.56f).coerceIn(190.dp, 220.dp)).height((maxWidth * 0.56f).coerceIn(190.dp, 220.dp))
                         .drawWithContent {
                             drawContent()
-                            drawCircle(Color(0x66FF2638), radius = size.minDimension * 0.53f, style = Stroke(width = 3.dp.toPx()))
-                            drawCircle(Color(0x33FF6673), radius = size.minDimension * 0.59f, style = Stroke(width = 2.dp.toPx()))
+                            drawCircle(Color(0x66FF2638), radius = size.minDimension * 0.47f, style = Stroke(width = 3.dp.toPx()))
+                            drawCircle(Color(0x33FF6673), radius = size.minDimension * 0.41f, style = Stroke(width = 2.dp.toPx()))
                         },
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFD9001B), contentColor = Color.White,
