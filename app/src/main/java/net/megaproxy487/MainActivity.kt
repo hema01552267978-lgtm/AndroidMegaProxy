@@ -372,16 +372,20 @@ internal fun MainScreen(
             }
         }
     }
-    val vpnPermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+    val vpnPermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         scope.launch {
             val status = withContext(net.megaproxy487.data.ConfigIoDispatcher) { readAlwaysOnVpnStatus(activity) }
             systemVpnStatus = status
-            if (VpnService.prepare(activity) == null) {
+            if (result.resultCode != Activity.RESULT_OK) {
+                error = activity.uiText(R.string.vpn_permission_denied)
+            } else if (VpnService.prepare(activity) == null) {
                 if (!status.enabled) ProxyVpnService.start(activity) else error = null
             } else if (status.hasOtherProvider) {
                 error = null
                 showAlwaysOnConflict = true
-            } else error = activity.uiText(R.string.vpn_permission_denied)
+            } else {
+                error = activity.uiText(R.string.vpn_permission_denied)
+            }
         }
     }
     val requestVpnAccess = {
@@ -504,7 +508,7 @@ internal fun MainScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (compactLayout) 7.dp else 9.dp),
             ) {
-            NeonBrandHeader(onDiagnostics = onOpenDiagnostics, onVisibility = onOpenVisibility, onSettings = onOpenSettings, compact = screenWidth < 360.dp)
+            NeonBrandHeader(onDiagnostics = onOpenDiagnostics, onVisibility = onOpenVisibility, onSettings = onOpenSettings, diagnosticsEnabled = connection != VpnConnectionState.CONNECTING, compact = screenWidth < 360.dp)
             SaveStatusBanner()
             val connected = connection == VpnConnectionState.CONNECTED
             val statusLabel = when (connection) {
@@ -755,27 +759,33 @@ internal fun MainScreen(
                     }.onFailure { error = activity.uiText(R.string.no_browser) }
                 }
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().clickable(
-                    role = androidx.compose.ui.semantics.Role.Button, onClick = onOpenSplitTunnel,
-                ).heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            Surface(
+                onClick = onOpenSplitTunnel,
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                color = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                shape = RoundedCornerShape(12.dp),
             ) {
-                val secondary = MaterialTheme.colorScheme.onSurfaceVariant
-                Icon(Icons.AutoMirrored.Outlined.AltRoute, contentDescription = null, tint = secondary)
-                AdaptiveLabelRow(
-                    modifier = Modifier.weight(1f), minimumInlineWidth = 220.dp,
-                    label = { Text(stringResource(R.string.vpn_apps), it, style = MaterialTheme.typography.titleSmall) },
-                    trailing = {
-                        Text(
-                            if (globalSettings.routeAllApps) stringResource(R.string.vpn_apps_all)
-                            else stringResource(R.string.vpn_apps_selected, globalSettings.selectedPackages.size),
-                            style = MaterialTheme.typography.bodyMedium, color = secondary,
-                        )
-                    },
-                )
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = secondary)
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
+                    Icon(Icons.AutoMirrored.Outlined.AltRoute, contentDescription = null, tint = secondary)
+                    AdaptiveLabelRow(
+                        modifier = Modifier.weight(1f), minimumInlineWidth = 220.dp,
+                        label = { Text(stringResource(R.string.vpn_apps), it, style = MaterialTheme.typography.titleSmall) },
+                        trailing = {
+                            Text(
+                                if (globalSettings.routeAllApps) stringResource(R.string.vpn_apps_all)
+                                else stringResource(R.string.vpn_apps_selected, globalSettings.selectedPackages.size),
+                                style = MaterialTheme.typography.bodyMedium, color = secondary,
+                            )
+                        },
+                    )
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = secondary)
+                }
             }
             if (connected) {
                 FilledTonalButton(shape = RoundedCornerShape(12.dp),
@@ -931,6 +941,7 @@ private fun NeonBrandHeader(
     onDiagnostics: () -> Unit,
     onVisibility: () -> Unit,
     onSettings: () -> Unit,
+    diagnosticsEnabled: Boolean,
     compact: Boolean = false,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
@@ -944,7 +955,7 @@ private fun NeonBrandHeader(
             horizontalArrangement = Arrangement.SpaceBetween) {
             Box {
                 Surface(
-                    Modifier.clickable { menuExpanded = true },
+                    Modifier.semantics { contentDescription = mainActionsLabel }.clickable { menuExpanded = true },
                     color = Color(0xFF090909),
                     shape = RoundedCornerShape(50),
                     border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
@@ -954,13 +965,13 @@ private fun NeonBrandHeader(
                         "☰",
                         color = Color.White,
                         fontSize = 25.sp,
-                        modifier = Modifier.semantics { contentDescription = mainActionsLabel }
-                            .padding(horizontal = 13.dp, vertical = 5.dp),
+                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp),
                     )
                 }
                 DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
                     DropdownMenuItem(
                         text = { Text(stringResource(R.string.diagnostics)) },
+                        enabled = diagnosticsEnabled,
                         onClick = { menuExpanded = false; onDiagnostics() },
                     )
                     DropdownMenuItem(
