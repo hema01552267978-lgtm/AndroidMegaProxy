@@ -696,6 +696,44 @@ internal fun MainScreen(
                 Text("اضغط للاتصال الآمن", style = MaterialTheme.typography.bodyMedium, color = Color.White)
                 }
             }
+            val liveSession = VpnRuntimeState.session.value
+            val elapsedSeconds = liveSession?.let {
+                connectionDuration(it.elapsedMillis(SystemClock.elapsedRealtime())).seconds
+            } ?: 0
+            val usedBytes = (connectionStats?.native?.downloadBytes ?: 0L) +
+                (connectionStats?.native?.uploadBytes ?: 0L)
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xF0060606)),
+                border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+            ) {
+                Row(Modifier.fillMaxWidth().padding(vertical = 13.dp, horizontal = 5.dp)) {
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("🗄️", style = MaterialTheme.typography.headlineMedium)
+                        Text("البيانات المستخدمة", color = Color.White, style = MaterialTheme.typography.labelMedium)
+                        Text(String.format(java.util.Locale.US, "%.2f MB", usedBytes / 1048576.0),
+                            color = Color(0xFFFFC928), style = MaterialTheme.typography.titleMedium)
+                    }
+                    Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66FF2638)))
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("◷", color = Color(0xFF00D9F5), style = MaterialTheme.typography.headlineMedium)
+                        Text("مدة الجلسة", color = Color.White, style = MaterialTheme.typography.labelMedium)
+                        Text(String.format(java.util.Locale.US, "%02d:%02d:%02d",
+                            elapsedSeconds / 3600, (elapsedSeconds / 60) % 60, elapsedSeconds % 60),
+                            color = Color(0xFF00D9F5), style = MaterialTheme.typography.titleMedium)
+                    }
+                    Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66FF2638)))
+                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("🌐", style = MaterialTheme.typography.headlineMedium)
+                        Text("الخادم الحالي", color = Color.White, style = MaterialTheme.typography.labelMedium)
+                        Text(if (connected) activeProfile.localizedName(activity) else "غير متصل",
+                            color = Color(0xFFD64CFF), style = MaterialTheme.typography.titleSmall,
+                            textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                 NeonActionTile("🌐", "إعدادات السيرفر", "اختر أقرب خادم", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
                 NeonActionTile("🛡️", "إعدادات SSH", "SSH Payload", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
