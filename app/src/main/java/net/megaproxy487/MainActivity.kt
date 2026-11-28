@@ -422,94 +422,20 @@ internal fun MainScreen(
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             val profileMenuMaxHeight = maxHeight
-            val screenWidth = screenWidth
+            val screenWidth = maxWidth
             val compactLayout = screenWidth < 360.dp
             Box(Modifier.fillMaxSize()) {
                 Image(
                     painter = painterResource(id = R.drawable.elmalo3n_background),
                     contentDescription = null,
                     contentScale = ContentScale.Crop,
-                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.58f },
+                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.78f },
                 )
                 Column(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
-                    .background(Brush.radialGradient(colors = listOf(Color(0xCC260B10), Color(0xC90B0507), Color(0xD9020202)), radius = 1100f))
+                    .background(Brush.radialGradient(colors = listOf(Color(0x88260B10), Color(0x990B0507), Color(0xAA020202)), radius = 1100f))
                     .padding(horizontal = if (compactLayout) 10.dp else 16.dp, vertical = 7.dp)
-                    .drawWithContent {
-                        val glow = Color(0x55FF1830)
-                        val center = androidx.compose.ui.geometry.Offset(size.width * 0.58f, size.height * 0.19f)
-                        drawCircle(glow.copy(alpha = 0.32f), radius = size.minDimension * 0.48f, center = center)
-                        drawCircle(glow.copy(alpha = 0.42f), radius = size.minDimension * 0.43f, center = center, style = Stroke(width = 2.dp.toPx()))
-                        drawCircle(glow.copy(alpha = 0.30f), radius = size.minDimension * 0.34f, center = center, style = Stroke(width = 1.dp.toPx()))
-                        drawCircle(glow.copy(alpha = 0.22f), radius = size.minDimension * 0.25f, center = center, style = Stroke(width = 1.dp.toPx()))
-                        // Dotted world-map silhouette, intentionally drawn as a subtle
-                        // backdrop so all controls remain real, accessible Compose views.
-                        val map = listOf(
-                            listOf(0.12f to 0.18f, 0.18f to 0.12f, 0.26f to 0.15f, 0.31f to 0.22f, 0.27f to 0.30f, 0.22f to 0.34f, 0.18f to 0.29f, 0.14f to 0.25f),
-                            listOf(0.42f to 0.16f, 0.50f to 0.12f, 0.59f to 0.15f, 0.67f to 0.13f, 0.76f to 0.17f, 0.87f to 0.15f, 0.91f to 0.23f, 0.82f to 0.28f, 0.72f to 0.25f, 0.64f to 0.31f, 0.55f to 0.27f, 0.48f to 0.31f, 0.43f to 0.24f),
-                            listOf(0.55f to 0.33f, 0.61f to 0.36f, 0.64f to 0.44f, 0.60f to 0.52f, 0.56f to 0.47f, 0.53f to 0.39f),
-                            listOf(0.78f to 0.36f, 0.86f to 0.34f, 0.90f to 0.40f, 0.85f to 0.45f, 0.79f to 0.42f)
-                        )
-                        map.forEach { region ->
-                            val minX = region.minOf { it.first }; val maxX = region.maxOf { it.first }
-                            val minY = region.minOf { it.second }; val maxY = region.maxOf { it.second }
-                            for (ix in 0..18) for (iy in 0..12) {
-                                val x = ix / 18f; val y = iy / 12f
-                                val inside = region.indices.any { i ->
-                                    val a = region[i]; val b = region[(i + 1) % region.size]
-                                    (a.second > minY + y * (maxY-minY)) != (b.second > minY + y * (maxY-minY)) &&
-                                        x * (maxX-minX) + minX < (b.first-a.first) * (minY + y*(maxY-minY)-a.second) / ((b.second-a.second).let { if (kotlin.math.abs(it)<0.0001f) 0.0001f else it }) + a.first
-                                }
-                                if (inside) drawCircle(Color(0x99FF243B), 1.15.dp.toPx(),
-                                    androidx.compose.ui.geometry.Offset((minX+x*(maxX-minX))*size.width,(minY+y*(maxY-minY))*size.height))
-                            }
-                        }
-                        // Stylized hooded hacker: cloak silhouette, hood rim and glowing red visor.
-                        val hoodCenter = androidx.compose.ui.geometry.Offset(size.width * 0.20f, size.height * 0.255f)
-                        val cloak = androidx.compose.ui.graphics.Path().apply {
-                            moveTo(size.width * 0.015f, size.height * 0.49f)
-                            quadraticTo(size.width * 0.035f, size.height * 0.34f, size.width * 0.105f, size.height * 0.315f)
-                            quadraticTo(size.width * 0.20f, size.height * 0.275f, size.width * 0.295f, size.height * 0.315f)
-                            quadraticTo(size.width * 0.365f, size.height * 0.35f, size.width * 0.39f, size.height * 0.49f)
-                            close()
-                        }
-                        drawPath(cloak, Color(0xFF050507))
-                        drawPath(cloak, Color(0xFF65101B).copy(alpha = 0.72f), style = Stroke(width = 2.2.dp.toPx()))
-                        drawCircle(Color(0xFF070709), radius = size.width * 0.145f, center = hoodCenter)
-                        drawCircle(Color(0xFF8D1425).copy(alpha = 0.82f), radius = size.width * 0.151f, center = hoodCenter, style = Stroke(width = 2.4.dp.toPx()))
-                        drawCircle(Color(0xFFFF2638).copy(alpha = 0.22f), radius = size.width * 0.162f, center = hoodCenter, style = Stroke(width = 5.dp.toPx()))
-                        val face = androidx.compose.ui.graphics.Path().apply {
-                            moveTo(size.width * 0.115f, size.height * 0.245f)
-                            quadraticTo(size.width * 0.20f, size.height * 0.17f, size.width * 0.285f, size.height * 0.245f)
-                            lineTo(size.width * 0.265f, size.height * 0.335f)
-                            quadraticTo(size.width * 0.20f, size.height * 0.385f, size.width * 0.135f, size.height * 0.335f)
-                            close()
-                        }
-                        drawPath(face, Color(0xFF111115))
-                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.145f,size.height*.267f),
-                            androidx.compose.ui.geometry.Offset(size.width*.188f,size.height*.278f), 3.2.dp.toPx())
-                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.212f,size.height*.278f),
-                            androidx.compose.ui.geometry.Offset(size.width*.255f,size.height*.267f), 3.2.dp.toPx())
-                        drawLine(Color(0xFFFF6673).copy(alpha = 0.8f), androidx.compose.ui.geometry.Offset(size.width*.16f,size.height*.302f),
-                            androidx.compose.ui.geometry.Offset(size.width*.24f,size.height*.302f), 1.dp.toPx())
-                        // Low-opacity brand watermark behind the actual interactive controls.
-                        drawIntoCanvas { canvas ->
-                            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                                color = android.graphics.Color.argb(22, 255, 38, 56)
-                                textSize = size.width * 0.105f
-                                typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
-                                textAlign = android.graphics.Paint.Align.CENTER
-                            }
-                            canvas.nativeCanvas.save()
-                            canvas.nativeCanvas.rotate(-18f, size.width * 0.52f, size.height * 0.52f)
-                            canvas.nativeCanvas.drawText("✹⃝𝑰🇵🇸⃝𝑬𝑳M𝑨𝑳oo3n✯", size.width * 0.52f, size.height * 0.53f, paint.apply { textSize = size.width * 0.052f })
-                            paint.textSize = size.width * 0.043f
-                            paint.color = android.graphics.Color.argb(18, 255, 255, 255)
-                            canvas.nativeCanvas.drawText("V P N", size.width * 0.52f, size.height * 0.58f, paint)
-                            canvas.nativeCanvas.restore()
-                        }
-                        drawContent()
-                    }.padding(vertical = if (compactLayout) 7.dp else 9.dp),
+                    .padding(vertical = if (compactLayout) 7.dp else 9.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (compactLayout) 7.dp else 9.dp),
             ) {
