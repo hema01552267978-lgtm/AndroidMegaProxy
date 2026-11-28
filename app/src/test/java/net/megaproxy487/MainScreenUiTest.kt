@@ -31,6 +31,25 @@ class MainScreenUiTest : MainUiTestBase() {
         assertNull(shadowOf(activity.application as Application).nextStartedService)
     }
 
+    @Test fun dashboardQuickMenuOpensVisibilityAndSettingsActions() {
+        var visibilityOpened = false
+        var settingsOpened = false
+        content {
+            MainScreen(
+                activity, { settingsOpened = true }, {}, {},
+                onOpenSplitTunnel = {}, readConnectionStats = { null },
+                onOpenVisibility = { visibilityOpened = true },
+            )
+        }
+        icon(R.string.main_actions).performClick()
+        node(R.string.visibility).assertIsDisplayed().performClick()
+        compose.runOnIdle { assertTrue(visibilityOpened) }
+        icon(R.string.main_actions).performClick()
+        node(R.string.settings).assertIsDisplayed().performClick()
+        compose.runOnIdle { assertTrue(settingsOpened) }
+        noCommand()
+    }
+
     @Test fun allAppsShortcutOpensRoutingWithoutStartingVpn() {
         var opened = false
         content { MainScreen(activity, {}, {}, {}, onOpenSplitTunnel = { opened = true }, readConnectionStats = { null }) }
