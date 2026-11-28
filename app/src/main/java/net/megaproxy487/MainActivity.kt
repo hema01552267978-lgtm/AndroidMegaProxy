@@ -755,12 +755,12 @@ internal fun MainScreen(
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                NeonActionTile("🌐", "إعدادات السيرفر", "اختر أقرب خادم", Modifier.weight(1f), horizontal = true) { onEditProfile(activeProfile.id) }
-                NeonActionTile("🛡️", "إعدادات SSH", "SSH Payload", Modifier.weight(1f), horizontal = true) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🌐", "إعدادات السيرفر", "اختر أقرب خادم", Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🛡️", "إعدادات SSH", "SSH Payload", Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                NeonActionTile("⚡", "إعدادات Payload", "Payload مخصص", Modifier.weight(1f), horizontal = true) { onEditProfile(activeProfile.id) }
-                NeonActionTile("🛠️", "إعدادات متقدمة", "DNS والمزيد", Modifier.weight(1f), horizontal = true) { onOpenSettings() }
+                NeonActionTile("⚡", "إعدادات Payload", "Payload مخصص", Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🛠️", "إعدادات متقدمة", "DNS والمزيد", Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onOpenSettings() }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NeonActionTile("📤", "مشاركة", "التطبيق", Modifier.weight(1f)) {
