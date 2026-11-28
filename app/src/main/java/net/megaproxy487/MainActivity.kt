@@ -647,13 +647,6 @@ internal fun MainScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 NeonInfoCard(
-                    title = stringResource(R.string.dashboard_connection_status),
-                    value = statusLabel,
-                    icon = if (connected) "✓" else "⛓",
-                    accent = if (connected) Color(0xFF00E676) else Color(0xFFFF2638),
-                    modifier = Modifier.weight(1f),
-                )
-                NeonInfoCard(
                     title = stringResource(R.string.dashboard_connection_speed),
                     value = connectionStats?.let {
                         String.format(java.util.Locale.US, "%.2f Mbps",
@@ -661,6 +654,13 @@ internal fun MainScreen(
                     } ?: "0.00 Mbps",
                     icon = "⚡",
                     accent = Color(0xFF00B8FF),
+                    modifier = Modifier.weight(1f),
+                )
+                NeonInfoCard(
+                    title = stringResource(R.string.dashboard_connection_status),
+                    value = statusLabel,
+                    icon = if (connected) "✓" else "⛓",
+                    accent = if (connected) Color(0xFF00E676) else Color(0xFFFF2638),
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -678,7 +678,8 @@ internal fun MainScreen(
                     ),
                 ) {
                     Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Text(stringResource(R.string.profile), style = MaterialTheme.typography.labelMedium)
+                    Text("السيرفر", color = Color(0xFF159DFF), style = MaterialTheme.typography.titleMedium)
+                    Text("اختر سيرفر من القائمة", color = Color(0xFFB8C5D2), style = MaterialTheme.typography.bodySmall)
                     Row(
                         modifier = Modifier.fillMaxWidth(),
                         verticalAlignment = Alignment.CenterVertically,
@@ -734,67 +735,6 @@ internal fun MainScreen(
                                 )
                             }
                         }
-                    }
-                }
-            }
-            val liveSession = VpnRuntimeState.session.value
-            var elapsedSeconds by remember(liveSession) { mutableStateOf(
-                liveSession?.let { connectionDuration(it.elapsedMillis(SystemClock.elapsedRealtime())).seconds } ?: 0
-            ) }
-            LaunchedEffect(liveSession) {
-                if (liveSession == null) {
-                    elapsedSeconds = 0
-                } else {
-                    while (true) {
-                        elapsedSeconds = connectionDuration(
-                            liveSession.elapsedMillis(SystemClock.elapsedRealtime())
-                        ).seconds
-                        delay(1_000)
-                    }
-                }
-            }
-            val usedBytes = (connectionStats?.native?.downloadBytes ?: 0L) +
-                (connectionStats?.native?.uploadBytes ?: 0L)
-            Card(
-                modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xF0060606)),
-                border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
-            ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = if (compactLayout) 9.dp else 12.dp, horizontal = if (compactLayout) 4.dp else 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("🗄️", style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
-                        Text(stringResource(R.string.dashboard_used_data), color = Color.White,
-                            style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
-                            textAlign = TextAlign.Center, maxLines = 2)
-                        Text(String.format(java.util.Locale.US, "%.2f MB", usedBytes / 1048576.0),
-                            color = Color(0xFFFFC928), style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactLayout) 12.sp else 16.sp),
-                            maxLines = 1)
-                    }
-                    Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66FF2638)))
-                    Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("◷", color = Color(0xFF00D9F5), style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
-                        Text(stringResource(R.string.dashboard_session_duration), color = Color.White,
-                            style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
-                            textAlign = TextAlign.Center, maxLines = 2)
-                        Text(String.format(java.util.Locale.US, "%02d:%02d:%02d",
-                            elapsedSeconds / 3600, (elapsedSeconds / 60) % 60, elapsedSeconds % 60),
-                            color = Color(0xFF00D9F5), style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactLayout) 12.sp else 16.sp),
-                            maxLines = 1)
-                    }
-                    Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66FF2638)))
-                    Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("🌐", style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
-                        Text(stringResource(R.string.dashboard_current_server), color = Color.White,
-                            style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
-                            textAlign = TextAlign.Center, maxLines = 2)
-                        Text(if (connected) activeProfile.localizedName(activity) else stringResource(R.string.dashboard_not_connected),
-                            color = Color(0xFFD64CFF), style = MaterialTheme.typography.titleSmall.copy(fontSize = if (compactLayout) 11.sp else 14.sp),
-                            textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
@@ -908,9 +848,9 @@ internal fun MainScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
-                    containerColor = Color(0xFF101010), contentColor = Color.White,
+                    containerColor = Color(0xFF031509), contentColor = Color.White,
                 ),
-                border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+                border = BorderStroke(2.dp, Color(0xFF00E676)),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -1081,12 +1021,10 @@ private fun NeonActionTile(
         "🌐" -> Color(0xFF28C7F7)
         "🛡️" -> Color(0xFFFFC247)
         "⚡" -> Color(0xFFFF8055)
-        "🛠️" -> Color(0xFFC084FC)
-        "📤" -> Color(0xFFE879F9)
-        "📋" -> Color(0xFF60A5FA)
-        "⚙️" -> Color(0xFFB8C0CC)
-        "🧹" -> Color(0xFFFF4055)
-        "🔄" -> Color(0xFF28C7F7)
+        "🛠️", "⚙️" -> Color(0xFFC084FC)
+        "📤" -> Color(0xFF60A5FA)
+        "📋" -> Color(0xFFE879F9)
+        "🧹" -> Color(0xFFB8C0CC)
         "⭐" -> Color(0xFFFFC247)
         else -> Color(0xFFFF2638)
     }
@@ -1124,7 +1062,7 @@ private fun NeonActionTile(
                 )
             },
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = when (emoji) { "🌐" -> Color(0xF20A1820); "🛡️" -> Color(0xF21B1609); "⚡" -> Color(0xF21D100B); "🛠️" -> Color(0xF2160F20); "📤" -> Color(0xF21B0D20); "📋" -> Color(0xF210151B); "⚙️" -> Color(0xF2141414); "⭐" -> Color(0xF21B1709); else -> Color(0xF2080808) }),
+        colors = CardDefaults.cardColors(containerColor = when (emoji) { "🌐" -> Color(0xF20A1820); "🛡️" -> Color(0xF21B1609); "⚡" -> Color(0xF21D100B); "🛠️", "⚙️" -> Color(0xF2160F20); "📤" -> Color(0xF210151B); "📋" -> Color(0xF21B0D20); "🧹" -> Color(0xF2141414); "⭐" -> Color(0xF21B1709); else -> Color(0xF2080808) }),
         border = BorderStroke(1.5.dp, accent),
         elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
     ) {
