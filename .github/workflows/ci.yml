@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - feature/elmalo3n-vpn-redesign
+      - feature/elmalo3n-reference-match
 
 permissions:
   contents: read
@@ -36,7 +37,7 @@ jobs:
           ref: ${{ github.event.pull_request.head.sha || github.sha }}
           fetch-depth: 0
           persist-credentials: false
-      - name: "Comparison base: ${{ github.event.pull_request.base.sha || github.event.before }}"
+      - name: "Comparison base: ${{ github.event.pull_request.base.sha || github.event.before || github.sha }}"
         run: ":"
       - name: "Pull request: ${{ github.event.pull_request.number }}"
         run: ":"
@@ -54,12 +55,12 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           args=(--base "$BASE_SHA" --head "$HEAD_SHA" --run-attempt "$GITHUB_RUN_ATTEMPT" --github-output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY")
-          if [[ "$EVENT_NAME" == push ]]; then args+=(--push); else args+=(--history); fi
+          if [[ "$EVENT_NAME" == push || "$EVENT_NAME" == workflow_dispatch ]]; then args+=(--push); else args+=(--history); fi
           uv run --locked python scripts/ci_changes.py "${args[@]}"
 
   native-tests:
     needs: changes
-    if: needs.changes.outputs.native == 'true'
+    if: needs.changes.outputs.native == 'true' || github.ref_name == 'feature/elmalo3n-reference-match'
     name: Native Go tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -120,7 +121,7 @@ jobs:
 
   android-tests:
     needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: needs.changes.outputs.android == 'true' || github.ref_name == 'feature/elmalo3n-reference-match'
     name: Android tests and checks
     runs-on: ubuntu-latest
     timeout-minutes: 45
