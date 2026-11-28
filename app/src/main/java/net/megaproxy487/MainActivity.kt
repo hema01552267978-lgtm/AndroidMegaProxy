@@ -554,28 +554,6 @@ internal fun MainScreen(
             // Keep the active-profile selector inside the same black/red visual system.
             val profileColor = Color(0xFF090D12)
             val onProfileColor = Color.White
-            Row(
-                modifier = Modifier.fillMaxWidth().clickable(
-                    role = androidx.compose.ui.semantics.Role.Button, onClick = onOpenSplitTunnel,
-                ).heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                val secondary = MaterialTheme.colorScheme.onSurfaceVariant
-                Icon(Icons.AutoMirrored.Outlined.AltRoute, contentDescription = null, tint = secondary)
-                AdaptiveLabelRow(
-                    modifier = Modifier.weight(1f), minimumInlineWidth = 220.dp,
-                    label = { Text(stringResource(R.string.vpn_apps), it, style = MaterialTheme.typography.titleSmall) },
-                    trailing = {
-                        Text(
-                            if (globalSettings.routeAllApps) stringResource(R.string.vpn_apps_all)
-                            else stringResource(R.string.vpn_apps_selected, globalSettings.selectedPackages.size),
-                            style = MaterialTheme.typography.bodyMedium, color = secondary,
-                        )
-                    },
-                )
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = secondary)
-            }
             if (connection == VpnConnectionState.DISCONNECTED && activeProfileError != null) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
@@ -773,6 +751,28 @@ internal fun MainScreen(
                     }.onFailure { error = activity.uiText(R.string.no_browser) }
                 }
             }
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable(
+                    role = androidx.compose.ui.semantics.Role.Button, onClick = onOpenSplitTunnel,
+                ).heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val secondary = MaterialTheme.colorScheme.onSurfaceVariant
+                Icon(Icons.AutoMirrored.Outlined.AltRoute, contentDescription = null, tint = secondary)
+                AdaptiveLabelRow(
+                    modifier = Modifier.weight(1f), minimumInlineWidth = 220.dp,
+                    label = { Text(stringResource(R.string.vpn_apps), it, style = MaterialTheme.typography.titleSmall) },
+                    trailing = {
+                        Text(
+                            if (globalSettings.routeAllApps) stringResource(R.string.vpn_apps_all)
+                            else stringResource(R.string.vpn_apps_selected, globalSettings.selectedPackages.size),
+                            style = MaterialTheme.typography.bodyMedium, color = secondary,
+                        )
+                    },
+                )
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = secondary)
+            }
             if (connected) {
                 FilledTonalButton(shape = RoundedCornerShape(12.dp),
                     onClick = { withUnlockedKeys(actualProfile ?: activeProfile) { ProxyVpnService.reconnect(activity) } },
@@ -946,17 +946,25 @@ private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit, compact:
         }
         Text("👑", color = Color(0xFFFFC83D), style = MaterialTheme.typography.headlineLarge.copy(fontSize = if (compact) 40.sp else 48.sp,
             shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFFB300), blurRadius = 18f)))
-        Text(
-            "✹⃝ I 🇵🇸⃝ ELMALoo3n ✯",
-            color = Color.White,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontSize = if (compact) 21.sp else 27.sp, letterSpacing = 0.2.sp,
-                shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFF2638), blurRadius = 18f),
-            ),
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            softWrap = false,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            Text("🇵🇸", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                "✹⃝ I 🇵🇸⃝ ELMALoo3n ✯",
+                color = Color.White,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = if (compact) 19.sp else 25.sp, letterSpacing = 0.1.sp,
+                    shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFF2638), blurRadius = 18f),
+                ),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
+            )
+            Text("🇵🇸", style = MaterialTheme.typography.headlineSmall)
+        }
         Surface(
             color = Color(0xFFB90020),
             shape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp),
