@@ -655,6 +655,9 @@ internal fun MainScreen(
                     )
                 }
             }
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+            Text("❯❯", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
             Button(shape = RoundedCornerShape(60.dp),
                 onClick = {
                     if (alwaysOn) {
@@ -667,7 +670,7 @@ internal fun MainScreen(
                     }
                 },
                 enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                modifier = Modifier.fillMaxWidth().height(132.dp).padding(horizontal = 4.dp),
+                modifier = Modifier.weight(1f).height(132.dp).padding(horizontal = 2.dp),
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                     containerColor = Color(0xFFD9001B), contentColor = Color.White,
                     disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
@@ -686,6 +689,8 @@ internal fun MainScreen(
                 )
                 Text("اضغط للاتصال الآمن", style = MaterialTheme.typography.bodyMedium, color = Color.White)
                 }
+            }
+            Text("❮❮", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
             }
             val liveSession = VpnRuntimeState.session.value
             val elapsedSeconds = liveSession?.let {
@@ -825,7 +830,16 @@ internal fun MainScreen(
                 ),
                 border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
             ) {
-                Text("🟢  تواصل مع المطور  |  01552267978", style = MaterialTheme.typography.titleMedium)
+                Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceEvenly) {
+                    Text("🇵🇸", style = MaterialTheme.typography.headlineLarge)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("🟢  تواصل مع المطور", style = MaterialTheme.typography.titleMedium)
+                        Text("01552267978", color = Color(0xFF00E52D),
+                            style = MaterialTheme.typography.headlineSmall)
+                    }
+                    Text("🇵🇸", style = MaterialTheme.typography.headlineLarge)
+                }
             }
             }
         }
