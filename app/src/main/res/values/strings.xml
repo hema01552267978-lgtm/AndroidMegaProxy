@@ -645,4 +645,5 @@
     <string name="dashboard_settings">Settings</string>
     <string name="dashboard_rate">Rate</string>
     <string name="dashboard_developer_contact">Contact developer</string>
+    <string name="dashboard_diagnostic_log">Diagnostic log</string>
 </resources>
