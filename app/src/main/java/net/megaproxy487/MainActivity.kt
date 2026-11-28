@@ -968,8 +968,8 @@ private fun NeonActionTile(
     title: String,
     subtitle: String,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit,
     horizontal: Boolean = false,
+    onClick: () -> Unit,
 ) {
     Card(
         modifier = modifier.heightIn(min = if (horizontal) 112.dp else 122.dp).clickable(onClick = onClick),
