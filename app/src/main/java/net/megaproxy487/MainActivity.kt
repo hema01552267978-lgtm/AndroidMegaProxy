@@ -503,7 +503,7 @@ internal fun MainScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (compactLayout) 7.dp else 9.dp),
             ) {
-            NeonBrandHeader(onMenu = onOpenDiagnostics, onSettings = onOpenSettings, compact = screenWidth < 360.dp)
+            NeonBrandHeader(onDiagnostics = onOpenDiagnostics, onVisibility = onOpenVisibility, onSettings = onOpenSettings, compact = screenWidth < 360.dp)
             SaveStatusBanner()
             val connected = connection == VpnConnectionState.CONNECTED
             val statusLabel = when (connection) {
@@ -611,7 +611,7 @@ internal fun MainScreen(
                         Text(
                             when (connection) {
                                 VpnConnectionState.CONNECTED, VpnConnectionState.CONNECTING -> stringResource(R.string.disconnect)
-                                VpnConnectionState.DISCONNECTED -> stringResource(R.string.dashboard_connect_now)
+                                VpnConnectionState.DISCONNECTED -> stringResource(R.string.connect)
                             },
                             style = MaterialTheme.typography.titleLarge,
                             textAlign = TextAlign.Center,
@@ -691,7 +691,7 @@ internal fun MainScreen(
                         DropdownMenu(
                             profileMenuExpanded,
                             { profileMenuExpanded = false },
-                            modifier = Modifier.widthIn(min = 280.dp).heightIn(max = profileMenuMaxHeight),
+                            modifier = Modifier.widthIn(min = 280.dp).heightIn(max = (profileMenuMaxHeight - 64.dp).coerceAtLeast(180.dp)),
                         ) {
                             profiles.forEach { profile ->
                                 DropdownMenuItem(
@@ -926,7 +926,13 @@ internal fun MainScreen(
 
 
 @Composable
-private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit, compact: Boolean = false) {
+private fun NeonBrandHeader(
+    onDiagnostics: () -> Unit,
+    onVisibility: () -> Unit,
+    onSettings: () -> Unit,
+    compact: Boolean = false,
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -934,11 +940,36 @@ private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit, compact:
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Surface(Modifier.clickable(onClick = onMenu), color = Color(0xFF090909),
-                shape = RoundedCornerShape(50), border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
-                shadowElevation = 8.dp) {
-                Text("☰", color = Color.White, fontSize = 25.sp,
-                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp))
+            Box {
+                Surface(
+                    Modifier.clickable { menuExpanded = true },
+                    color = Color(0xFF090909),
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+                    shadowElevation = 8.dp,
+                ) {
+                    Text(
+                        "☰",
+                        color = Color.White,
+                        fontSize = 25.sp,
+                        modifier = Modifier.semantics { contentDescription = stringResource(R.string.main_actions) }
+                            .padding(horizontal = 13.dp, vertical = 5.dp),
+                    )
+                }
+                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.diagnostics)) },
+                        onClick = { menuExpanded = false; onDiagnostics() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.visibility)) },
+                        onClick = { menuExpanded = false; onVisibility() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.settings)) },
+                        onClick = { menuExpanded = false; onSettings() },
+                    )
+                }
             }
             Spacer(Modifier.weight(1f))
             Surface(Modifier.clickable(onClick = onSettings), color = Color(0xFF090909),
