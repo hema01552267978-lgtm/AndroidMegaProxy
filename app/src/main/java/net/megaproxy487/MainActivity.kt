@@ -92,6 +92,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import net.megaproxy487.uiStringResource as stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -297,10 +298,7 @@ internal fun MainScreen(
                 scope.launch {
                     val refreshed = withContext(ConfigIoDispatcher) { operationResult {
                         val status = readAlwaysOnVpnStatus(activity)
-                        RefreshedMainConfig(
-                            status = status,
-                            profiles = store.sortedProfiles(),
-                            activeProfileId = store.activeProfileId(),
+                        RefreshedMainConfig(                            status = status,                            profiles = store.sortedProfiles(),                            activeProfileId = store.activeProfileId(),
                             connectionProfileId = if (status.enabled && !ProxyVpnService.isRunning && !store.isFailoverActive()) store.alwaysOnProfileId() else store.connectionProfileId(),
                             pendingReconnect = store.hasPendingReconnect(),
                             globalSettings = store.globalConnectionSettings(),
@@ -422,8 +420,8 @@ internal fun MainScreen(
             val compactLayout = maxWidth < 360.dp
             Column(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
-                    .background(Brush.radialGradient(colors = listOf(Color(0xFF351018), Color(0xFF100609), Color(0xFF030303)), radius = 1100f))
-                    .padding(horizontal = if (compactLayout) 12.dp else 18.dp, vertical = 10.dp)
+                    .background(Brush.radialGradient(colors = listOf(Color(0xFF260B10), Color(0xFF0B0507), Color(0xFF020202)), radius = 1100f))
+                    .padding(horizontal = if (compactLayout) 10.dp else 16.dp, vertical = 7.dp)
                     .drawWithContent {
                         val glow = Color(0x55FF1830)
                         val center = androidx.compose.ui.geometry.Offset(size.width * 0.58f, size.height * 0.19f)
@@ -453,20 +451,54 @@ internal fun MainScreen(
                                     androidx.compose.ui.geometry.Offset((minX+x*(maxX-minX))*size.width,(minY+y*(maxY-minY))*size.height))
                             }
                         }
-                        // Hooded guardian silhouette on the left, matching the reference mood.
-                        val hoodCenter = androidx.compose.ui.geometry.Offset(size.width * 0.19f, size.height * 0.27f)
-                        drawCircle(Color(0xFF08080A), radius = size.width * 0.145f, center = hoodCenter)
-                        drawCircle(Color(0xFF65101B), radius = size.width * 0.151f, center = hoodCenter, style = Stroke(width = 2.dp.toPx()))
-                        drawOval(Color(0xFF09090B), topLeft = androidx.compose.ui.geometry.Offset(size.width * 0.015f, size.height * 0.29f),
-                            size = androidx.compose.ui.geometry.Size(size.width * 0.37f, size.height * 0.18f))
-                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.15f,size.height*.27f),
-                            androidx.compose.ui.geometry.Offset(size.width*.19f,size.height*.275f), 3.dp.toPx())
-                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.22f,size.height*.275f),
-                            androidx.compose.ui.geometry.Offset(size.width*.26f,size.height*.27f), 3.dp.toPx())
+                        // Stylized hooded hacker: cloak silhouette, hood rim and glowing red visor.
+                        val hoodCenter = androidx.compose.ui.geometry.Offset(size.width * 0.20f, size.height * 0.255f)
+                        val cloak = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(size.width * 0.015f, size.height * 0.49f)
+                            quadraticTo(size.width * 0.035f, size.height * 0.34f, size.width * 0.105f, size.height * 0.315f)
+                            quadraticTo(size.width * 0.20f, size.height * 0.275f, size.width * 0.295f, size.height * 0.315f)
+                            quadraticTo(size.width * 0.365f, size.height * 0.35f, size.width * 0.39f, size.height * 0.49f)
+                            close()
+                        }
+                        drawPath(cloak, Color(0xFF050507))
+                        drawPath(cloak, Color(0xFF65101B).copy(alpha = 0.72f), style = Stroke(width = 2.2.dp.toPx()))
+                        drawCircle(Color(0xFF070709), radius = size.width * 0.145f, center = hoodCenter)
+                        drawCircle(Color(0xFF8D1425).copy(alpha = 0.82f), radius = size.width * 0.151f, center = hoodCenter, style = Stroke(width = 2.4.dp.toPx()))
+                        drawCircle(Color(0xFFFF2638).copy(alpha = 0.22f), radius = size.width * 0.162f, center = hoodCenter, style = Stroke(width = 5.dp.toPx()))
+                        val face = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(size.width * 0.115f, size.height * 0.245f)
+                            quadraticTo(size.width * 0.20f, size.height * 0.17f, size.width * 0.285f, size.height * 0.245f)
+                            lineTo(size.width * 0.265f, size.height * 0.335f)
+                            quadraticTo(size.width * 0.20f, size.height * 0.385f, size.width * 0.135f, size.height * 0.335f)
+                            close()
+                        }
+                        drawPath(face, Color(0xFF111115))
+                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.145f,size.height*.267f),
+                            androidx.compose.ui.geometry.Offset(size.width*.188f,size.height*.278f), 3.2.dp.toPx())
+                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.212f,size.height*.278f),
+                            androidx.compose.ui.geometry.Offset(size.width*.255f,size.height*.267f), 3.2.dp.toPx())
+                        drawLine(Color(0xFFFF6673).copy(alpha = 0.8f), androidx.compose.ui.geometry.Offset(size.width*.16f,size.height*.302f),
+                            androidx.compose.ui.geometry.Offset(size.width*.24f,size.height*.302f), 1.dp.toPx())
+                        // Low-opacity brand watermark behind the actual interactive controls.
+                        drawIntoCanvas { canvas ->
+                            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                                color = android.graphics.Color.argb(22, 255, 38, 56)
+                                textSize = size.width * 0.105f
+                                typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+                                textAlign = android.graphics.Paint.Align.CENTER
+                            }
+                            canvas.nativeCanvas.save()
+                            canvas.nativeCanvas.rotate(-18f, size.width * 0.52f, size.height * 0.52f)
+                            canvas.nativeCanvas.drawText("✹⃝𝑰🇵🇸⃝𝑬𝑳M𝑨𝑳oo3n✯", size.width * 0.52f, size.height * 0.53f, paint.apply { textSize = size.width * 0.052f })
+                            paint.textSize = size.width * 0.043f
+                            paint.color = android.graphics.Color.argb(18, 255, 255, 255)
+                            canvas.nativeCanvas.drawText("V P N", size.width * 0.52f, size.height * 0.58f, paint)
+                            canvas.nativeCanvas.restore()
+                        }
                         drawContent()
-                    }.padding(horizontal = 12.dp, vertical = 10.dp),
+                    }.padding(vertical = if (compactLayout) 7.dp else 9.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compactLayout) 7.dp else 9.dp),
             ) {
             NeonBrandHeader(onMenu = onOpenDiagnostics, onSettings = onOpenSettings, compact = maxWidth < 360.dp)
             SaveStatusBanner()
@@ -478,7 +510,7 @@ internal fun MainScreen(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 NeonInfoCard(
@@ -549,8 +581,8 @@ internal fun MainScreen(
                 Card(
                     Modifier.fillMaxWidth().clickable { profileMenuExpanded = true },
                     shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 7.dp),
+                    border = BorderStroke(1.5.dp, Color(0xFFFF4055)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = profileColor,
                         contentColor = onProfileColor,
@@ -597,12 +629,9 @@ internal fun MainScreen(
                                     text = {
                                         ProfileSelectorLabel(
                                             profile.localizedNameWithFlag(activity),
-                                            profile.config.type,
-                                            MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.fillMaxWidth(),
-                                        )
-                                    },
-                                    onClick = {
+                                            profile.config.type,                                            MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.fillMaxWidth(),                                        )
+                                    },                                    onClick = {
                                         val useAsAlwaysOn = alwaysOn
                                         if (useAsAlwaysOn || connection != VpnConnectionState.DISCONNECTED) {
                                             withUnlockedKeys(profile) {
@@ -658,7 +687,7 @@ internal fun MainScreen(
                 }
             }
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                Modifier.fillMaxWidth().padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
@@ -676,7 +705,7 @@ internal fun MainScreen(
                         }
                     },
                     enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                    modifier = Modifier.width(if (compactLayout) 148.dp else 166.dp).height(if (compactLayout) 148.dp else 166.dp),
+                    modifier = Modifier.width((maxWidth * 0.39f).coerceIn(136.dp, 164.dp)).height((maxWidth * 0.39f).coerceIn(136.dp, 164.dp)),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFD9001B), contentColor = Color.White,
                         disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
@@ -729,7 +758,7 @@ internal fun MainScreen(
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             ) {
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = if (compactLayout) 10.dp else 13.dp, horizontal = if (compactLayout) 2.dp else 5.dp),
+                    Modifier.fillMaxWidth().padding(vertical = if (compactLayout) 9.dp else 12.dp, horizontal = if (compactLayout) 4.dp else 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -764,11 +793,11 @@ internal fun MainScreen(
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NeonActionTile("🌐", stringResource(R.string.dashboard_server_settings), stringResource(R.string.dashboard_choose_server), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
                 NeonActionTile("🛡️", stringResource(R.string.dashboard_ssh_settings), stringResource(R.string.dashboard_ssh_payload), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NeonActionTile("⚡", stringResource(R.string.dashboard_payload_settings), stringResource(R.string.dashboard_custom_payload), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
                 NeonActionTile("🛠️", stringResource(R.string.dashboard_advanced_settings), stringResource(R.string.dashboard_dns_more), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onOpenSettings() }
             }
@@ -897,14 +926,11 @@ internal fun MainScreen(
                     Text("🇵🇸", style = MaterialTheme.typography.headlineLarge)
                 }
             }
-            }
-        }
+            }        }
     }
-
     if (showCrashReport) {
         AlertDialog(
-            onDismissRequest = {},
-            title = { DialogTitle(stringResource(R.string.unexpected_stop_title)) },
+            onDismissRequest = {},            title = { DialogTitle(stringResource(R.string.unexpected_stop_title)) },
             text = { ScrollableDialogText(stringResource(R.string.crash_report_saved)) },
             confirmButton = {
                 TextButton(shape = RoundedCornerShape(12.dp), onClick = {
@@ -1025,16 +1051,16 @@ private fun NeonInfoCard(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        modifier = modifier.heightIn(min = 94.dp),
+        modifier = modifier.heightIn(min = 86.dp),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xEF050505)),
         border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(icon, color = accent, style = MaterialTheme.typography.headlineMedium)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1054,30 +1080,64 @@ private fun NeonActionTile(
     horizontal: Boolean = false,
     onClick: () -> Unit,
 ) {
+    val accent = when (emoji) {
+        "🌐" -> Color(0xFF28C7F7)
+        "🛡️" -> Color(0xFFFFC247)
+        "⚡" -> Color(0xFFFF8055)
+        "🛠️" -> Color(0xFFC084FC)
+        "📤" -> Color(0xFFE879F9)
+        "📋" -> Color(0xFF60A5FA)
+        "⚙️" -> Color(0xFFB8C0CC)
+        "🧹" -> Color(0xFFFF4055)
+        "🔄" -> Color(0xFF28C7F7)
+        "⭐" -> Color(0xFFFFC247)
+        else -> Color(0xFFFF2638)
+    }
     Card(
-        modifier = modifier.heightIn(min = if (horizontal) 112.dp else 122.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+        modifier = modifier
+            .heightIn(min = if (horizontal) 76.dp else 72.dp)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .drawWithContent {
+                drawContent()
+                // Layered strokes create the soft neon halo and the crisp illuminated rim.
+                val outer = 8.dp.toPx()
+                val middle = 4.5.dp.toPx()
+                val rim = 1.6.dp.toPx()
+                val corner = androidx.compose.ui.geometry.CornerRadius(20.dp.toPx())
+                drawRoundRect(
+                    color = accent.copy(alpha = 0.13f),
+                    topLeft = androidx.compose.ui.geometry.Offset(outer / 2, outer / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - outer, size.height - outer),
+                    cornerRadius = corner,
+                    style = Stroke(width = outer),
+                )
+                drawRoundRect(
+                    color = accent.copy(alpha = 0.25f),
+                    topLeft = androidx.compose.ui.geometry.Offset(middle / 2, middle / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - middle, size.height - middle),
+                    cornerRadius = corner,
+                    style = Stroke(width = middle),
+                )
+                drawRoundRect(
+                    color = accent.copy(alpha = 0.95f),
+                    topLeft = androidx.compose.ui.geometry.Offset(rim / 2, rim / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - rim, size.height - rim),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(19.dp.toPx()),
+                    style = Stroke(width = rim),
+                )
+            },
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xF2080808)),
-        border = BorderStroke(1.5.dp, when (emoji) {
-            "🌐" -> Color(0xFF16BFFF)
-            "🛡️" -> Color(0xFFFFB51B)
-            "⚡" -> Color(0xFFFF7043)
-            "🛠️" -> Color(0xFFB56CFF)
-            "📤" -> Color(0xFFD946FF)
-            "🧹" -> Color(0xFFFF4055)
-            "🔄" -> Color(0xFF16BFFF)
-            "⭐" -> Color(0xFFFFB51B)
-            else -> Color(0xFFFF2638)
-        }),
-        elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
+        colors = CardDefaults.cardColors(containerColor = when (emoji) { "🌐" -> Color(0xF20A1820); "🛡️" -> Color(0xF21B1609); "⚡" -> Color(0xF21D100B); "🛠️" -> Color(0xF2160F20); "📤" -> Color(0xF21B0D20); "📋" -> Color(0xF210151B); "⚙️" -> Color(0xF2141414); "⭐" -> Color(0xF21B1709); else -> Color(0xF2080808) }),
+        border = BorderStroke(1.5.dp, accent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
     ) {
         if (horizontal) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(9.dp),
             ) {
-                Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 35.sp))
+                Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 29.sp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -1088,14 +1148,14 @@ private fun NeonActionTile(
             }
         } else {
             Column(
-                Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 32.sp))
-                Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall,
+                Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 26.sp))
+                Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, lineHeight = 14.sp),
                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall,
+                Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -1197,14 +1257,11 @@ private fun ConnectionTimingDetails(session: ConnectionSession) {
     val startedAt = formatConnectionStartedAt(session.startedAtMillis, systemFormattingLocale())
     val seconds = duration.seconds
     val elapsed = when {
-        seconds < 60 -> stringResource(R.string.connection_duration_seconds, seconds)
-        seconds < 600 -> stringResource(R.string.connection_duration_minutes_seconds, seconds / 60, seconds % 60)
-        seconds < 3_600 -> stringResource(R.string.connection_duration_minutes, seconds / 60)
-        seconds < 86_400 -> stringResource(R.string.connection_duration_hours_minutes, seconds / 3_600, seconds / 60 % 60)
+        seconds < 60 -> stringResource(R.string.connection_duration_seconds, seconds)        seconds < 600 -> stringResource(R.string.connection_duration_minutes_seconds, seconds / 60, seconds % 60)
+        seconds < 3_600 -> stringResource(R.string.connection_duration_minutes, seconds / 60)        seconds < 86_400 -> stringResource(R.string.connection_duration_hours_minutes, seconds / 3_600, seconds / 60 % 60)
         else -> stringResource(R.string.connection_duration_days_hours, seconds / 86_400, seconds / 3_600 % 24)
     }
-    Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
-        Text(
+    Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {        Text(
             stringResource(R.string.connection_started_at, startedAt),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
