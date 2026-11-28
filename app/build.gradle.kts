@@ -174,6 +174,31 @@ dependencies {
     implementation(files("libs/megaproxy.aar"))
 }
 
+
+/*
+ * The supplied artwork was uploaded with an Arabic filename. Android resource
+ * names must be lowercase ASCII, so stage a correctly named generated resource
+ * without modifying the user's original artwork in the source tree.
+ */
+val elmalo3nBackgroundSource = layout.projectDirectory.file(
+    "src/main/res/drawable-xxhdpi/حارس القدس تحت الراية الفلسطينية.png",
+)
+val elmalo3nGeneratedResources = layout.buildDirectory.dir("generated/res/elmalo3n")
+val prepareElmalo3nBackground = tasks.register<Copy>("prepareElmalo3nBackground") {
+    from(elmalo3nBackgroundSource)
+    into(elmalo3nGeneratedResources.map { it.dir("drawable-xxhdpi") })
+    rename { "elmalo3n_background.png" }
+    onlyIf { elmalo3nBackgroundSource.asFile.exists() }
+}
+
+android.sourceSets.getByName("main").res.apply {
+    srcDir(elmalo3nGeneratedResources)
+    exclude("drawable-xxhdpi/حارس القدس تحت الراية الفلسطينية.png")
+}
+tasks.named("preBuild").configure {
+    dependsOn(prepareElmalo3nBackground)
+}
+
 // fwcd.kotlin does not understand Android Gradle Plugin variants reliably. Its language server
 // invokes the repository's kls-classpath script, which uses this task to expose the same classpath
 // as the debug Kotlin compiler, including Android's boot classes and generated R/BuildConfig code.
