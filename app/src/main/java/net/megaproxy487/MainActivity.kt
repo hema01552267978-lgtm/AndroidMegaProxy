@@ -667,7 +667,7 @@ internal fun MainScreen(
                     }
                 },
                 enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(56.dp),
             ) {
                 Text(
                     when (connection) {
@@ -739,6 +739,21 @@ internal fun MainScreen(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            FilledTonalButton(
+                onClick = {
+                    try {
+                        activity.startActivity(Intent(Intent.ACTION_VIEW, Uri.parse("https://wa.me/201552267978")))
+                    } catch (_: ActivityNotFoundException) {
+                        error = activity.uiText(R.string.no_browser)
+                    } catch (_: SecurityException) {
+                        error = activity.uiText(R.string.no_browser)
+                    }
+                },
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(14.dp),
+            ) {
+                Text(stringResource(R.string.contact_developer))
+            }
             }
         }
     }
