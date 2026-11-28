@@ -439,7 +439,7 @@ internal fun MainScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (compactLayout) 7.dp else 9.dp),
             ) {
-            NeonBrandHeader(onMenu = onOpenDiagnostics, onSettings = onOpenSettings, compact = screenWidth < 360.dp)
+            NeonBrandHeader(onDiagnostics = onOpenDiagnostics, onVisibility = onOpenVisibility, onSettings = onOpenSettings, diagnosticsEnabled = connection != VpnConnectionState.CONNECTING, compact = screenWidth < 360.dp)
             SaveStatusBanner()
             val connected = connection == VpnConnectionState.CONNECTED
             val statusLabel = when (connection) {
@@ -926,7 +926,14 @@ internal fun MainScreen(
 
 
 @Composable
-private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit, compact: Boolean = false) {
+private fun NeonBrandHeader(
+    onDiagnostics: () -> Unit,
+    onVisibility: () -> Unit,
+    onSettings: () -> Unit,
+    diagnosticsEnabled: Boolean,
+    compact: Boolean = false,
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -934,11 +941,35 @@ private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit, compact:
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Surface(Modifier.clickable(onClick = onMenu), color = Color(0xFF090909),
-                shape = RoundedCornerShape(50), border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
-                shadowElevation = 8.dp) {
-                Text("☰", color = Color.White, fontSize = 25.sp,
-                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp))
+            Box {
+                Surface(
+                    Modifier.clickable { menuExpanded = true },
+                    color = Color(0xFF090909),
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+                    shadowElevation = 8.dp,
+                ) {
+                    Text("☰", color = Color.White, fontSize = 25.sp,
+                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp))
+                }
+                DropdownMenu(
+                    expanded = menuExpanded,
+                    onDismissRequest = { menuExpanded = false },
+                ) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.diagnostics)) },
+                        enabled = diagnosticsEnabled,
+                        onClick = { menuExpanded = false; onDiagnostics() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.visibility)) },
+                        onClick = { menuExpanded = false; onVisibility() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.settings)) },
+                        onClick = { menuExpanded = false; onSettings() },
+                    )
+                }
             }
             Spacer(Modifier.weight(1f))
             Surface(Modifier.clickable(onClick = onSettings), color = Color(0xFF090909),
