@@ -418,6 +418,7 @@ internal fun MainScreen(
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             val profileMenuMaxHeight = maxHeight
+            val compactLayout = maxWidth < 360.dp
             Column(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
                     .background(Brush.radialGradient(colors = listOf(Color(0xFF351018), Color(0xFF100609), Color(0xFF030303)), radius = 1100f))
@@ -473,7 +474,6 @@ internal fun MainScreen(
                 VpnConnectionState.CONNECTING -> activity.uiText(R.string.status_connecting)
                 VpnConnectionState.DISCONNECTED -> activity.uiText(R.string.status_disconnected)
             }
-            val statusColor = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
@@ -727,29 +727,37 @@ internal fun MainScreen(
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             ) {
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = 13.dp, horizontal = 5.dp),
+                    Modifier.fillMaxWidth().padding(vertical = if (compactLayout) 10.dp else 13.dp, horizontal = if (compactLayout) 2.dp else 5.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("🗄️", style = MaterialTheme.typography.headlineMedium)
-                        Text("البيانات المستخدمة", color = Color.White, style = MaterialTheme.typography.labelMedium)
+                    Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("🗄️", style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
+                        Text("البيانات المستخدمة", color = Color.White,
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
+                            textAlign = TextAlign.Center, maxLines = 2)
                         Text(String.format(java.util.Locale.US, "%.2f MB", usedBytes / 1048576.0),
-                            color = Color(0xFFFFC928), style = MaterialTheme.typography.titleMedium)
+                            color = Color(0xFFFFC928), style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactLayout) 12.sp else 16.sp),
+                            maxLines = 1)
                     }
                     Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66FF2638)))
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("◷", color = Color(0xFF00D9F5), style = MaterialTheme.typography.headlineMedium)
-                        Text("مدة الجلسة", color = Color.White, style = MaterialTheme.typography.labelMedium)
+                    Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("◷", color = Color(0xFF00D9F5), style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
+                        Text("مدة الجلسة", color = Color.White,
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
+                            textAlign = TextAlign.Center, maxLines = 2)
                         Text(String.format(java.util.Locale.US, "%02d:%02d:%02d",
                             elapsedSeconds / 3600, (elapsedSeconds / 60) % 60, elapsedSeconds % 60),
-                            color = Color(0xFF00D9F5), style = MaterialTheme.typography.titleMedium)
+                            color = Color(0xFF00D9F5), style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactLayout) 12.sp else 16.sp),
+                            maxLines = 1)
                     }
                     Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66FF2638)))
-                    Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("🌐", style = MaterialTheme.typography.headlineMedium)
-                        Text("الخادم الحالي", color = Color.White, style = MaterialTheme.typography.labelMedium)
+                    Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text("🌐", style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
+                        Text("الخادم الحالي", color = Color.White,
+                            style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
+                            textAlign = TextAlign.Center, maxLines = 2)
                         Text(if (connected) activeProfile.localizedName(activity) else "غير متصل",
-                            color = Color(0xFFD64CFF), style = MaterialTheme.typography.titleSmall,
+                            color = Color(0xFFD64CFF), style = MaterialTheme.typography.titleSmall.copy(fontSize = if (compactLayout) 11.sp else 14.sp),
                             textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
