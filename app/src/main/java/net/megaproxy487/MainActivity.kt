@@ -702,9 +702,21 @@ internal fun MainScreen(
                 Text("❮❮", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
             }
             val liveSession = VpnRuntimeState.session.value
-            val elapsedSeconds = liveSession?.let {
-                connectionDuration(it.elapsedMillis(SystemClock.elapsedRealtime())).seconds
-            } ?: 0
+            var elapsedSeconds by remember(liveSession) { mutableStateOf(
+                liveSession?.let { connectionDuration(it.elapsedMillis(SystemClock.elapsedRealtime())).seconds } ?: 0
+            ) }
+            LaunchedEffect(liveSession) {
+                if (liveSession == null) {
+                    elapsedSeconds = 0
+                } else {
+                    while (true) {
+                        elapsedSeconds = connectionDuration(
+                            liveSession.elapsedMillis(SystemClock.elapsedRealtime())
+                        ).seconds
+                        delay(1_000)
+                    }
+                }
+            }
             val usedBytes = (connectionStats?.native?.downloadBytes ?: 0L) +
                 (connectionStats?.native?.uploadBytes ?: 0L)
             Card(
@@ -714,7 +726,10 @@ internal fun MainScreen(
                 border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             ) {
-                Row(Modifier.fillMaxWidth().padding(vertical = 13.dp, horizontal = 5.dp)) {
+                Row(
+                    Modifier.fillMaxWidth().padding(vertical = 13.dp, horizontal = 5.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
                     Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("🗄️", style = MaterialTheme.typography.headlineMedium)
                         Text("البيانات المستخدمة", color = Color.White, style = MaterialTheme.typography.labelMedium)
