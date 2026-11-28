@@ -420,7 +420,7 @@ internal fun MainScreen(
             Column(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
                     .background(Brush.radialGradient(colors = listOf(Color(0xFF260B10), Color(0xFF0B0507), Color(0xFF020202)), radius = 1100f))
-                    .padding(horizontal = if (compactLayout) 12.dp else 18.dp, vertical = 10.dp)
+                    .padding(horizontal = if (compactLayout) 10.dp else 16.dp, vertical = 7.dp)
                     .drawWithContent {
                         val glow = Color(0x55FF1830)
                         val center = androidx.compose.ui.geometry.Offset(size.width * 0.58f, size.height * 0.19f)
@@ -463,7 +463,7 @@ internal fun MainScreen(
                         drawContent()
                     }.padding(vertical = if (compactLayout) 7.dp else 9.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(if (compactLayout) 9.dp else 11.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compactLayout) 7.dp else 9.dp),
             ) {
             NeonBrandHeader(onMenu = onOpenDiagnostics, onSettings = onOpenSettings, compact = maxWidth < 360.dp)
             SaveStatusBanner()
@@ -652,7 +652,7 @@ internal fun MainScreen(
                 }
             }
             Row(
-                Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                Modifier.fillMaxWidth().padding(vertical = 2.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
@@ -670,7 +670,7 @@ internal fun MainScreen(
                         }
                     },
                     enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                    modifier = Modifier.width(if (compactLayout) 142.dp else 160.dp).height(if (compactLayout) 142.dp else 160.dp),
+                    modifier = Modifier.width((maxWidth * 0.39f).coerceIn(136.dp, 164.dp)).height((maxWidth * 0.39f).coerceIn(136.dp, 164.dp)),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFD9001B), contentColor = Color.White,
                         disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
@@ -1060,7 +1060,7 @@ private fun NeonActionTile(
     }
     Card(
         modifier = modifier
-            .heightIn(min = if (horizontal) 96.dp else 108.dp)
+            .heightIn(min = if (horizontal) 76.dp else 72.dp)
             .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
             .drawWithContent {
                 drawContent()
@@ -1098,11 +1098,11 @@ private fun NeonActionTile(
     ) {
         if (horizontal) {
             Row(
-                Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 7.dp),
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(9.dp),
             ) {
-                Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 35.sp))
+                Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 29.sp))
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -1113,14 +1113,14 @@ private fun NeonActionTile(
             }
         } else {
             Column(
-                Modifier.fillMaxWidth().padding(horizontal = 5.dp, vertical = 10.dp),
+                Modifier.fillMaxWidth().padding(horizontal = 4.dp, vertical = 6.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(4.dp),
+                verticalArrangement = Arrangement.spacedBy(2.dp),
             ) {
-                Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 32.sp))
-                Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall,
+                Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 26.sp))
+                Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, lineHeight = 14.sp),
                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall,
+                Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
