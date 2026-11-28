@@ -100,6 +100,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -933,6 +934,7 @@ private fun NeonBrandHeader(
     compact: Boolean = false,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
+    val mainActionsLabel = stringResource(R.string.main_actions)
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -952,7 +954,7 @@ private fun NeonBrandHeader(
                         "☰",
                         color = Color.White,
                         fontSize = 25.sp,
-                        modifier = Modifier.semantics { contentDescription = stringResource(R.string.main_actions) }
+                        modifier = Modifier.semantics { contentDescription = mainActionsLabel }
                             .padding(horizontal = 13.dp, vertical = 5.dp),
                     )
                 }
