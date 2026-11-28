@@ -25,6 +25,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
@@ -421,7 +422,7 @@ internal fun MainScreen(
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
-            val profileMenuMaxHeight = maxHeight
+            val profileMenuMaxHeight = (maxHeight - 64.dp).coerceAtLeast(240.dp)
             val screenWidth = maxWidth
             val compactLayout = screenWidth < 360.dp
             Box(Modifier.fillMaxSize()) {
@@ -957,15 +958,18 @@ private fun NeonBrandHeader(
                     onDismissRequest = { menuExpanded = false },
                 ) {
                     DropdownMenuItem(
+                        modifier = Modifier.testTag("dashboard-menu-diagnostics"),
                         text = { Text(stringResource(R.string.diagnostics)) },
                         enabled = diagnosticsEnabled,
                         onClick = { menuExpanded = false; onDiagnostics() },
                     )
                     DropdownMenuItem(
+                        modifier = Modifier.testTag("dashboard-menu-visibility"),
                         text = { Text(stringResource(R.string.visibility)) },
                         onClick = { menuExpanded = false; onVisibility() },
                     )
                     DropdownMenuItem(
+                        modifier = Modifier.testTag("dashboard-menu-settings"),
                         text = { Text(stringResource(R.string.settings)) },
                         onClick = { menuExpanded = false; onSettings() },
                     )
