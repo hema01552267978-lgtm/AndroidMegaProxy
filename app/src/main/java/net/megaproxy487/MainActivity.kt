@@ -489,7 +489,7 @@ internal fun MainScreen(
                             }
                             canvas.nativeCanvas.save()
                             canvas.nativeCanvas.rotate(-18f, size.width * 0.52f, size.height * 0.52f)
-                            canvas.nativeCanvas.drawText("ELMALOO3N", size.width * 0.52f, size.height * 0.53f, paint)
+                            canvas.nativeCanvas.drawText("✹⃝𝑰🇵🇸⃝𝑬𝑳M𝑨𝑳oo3n✯", size.width * 0.52f, size.height * 0.53f, paint.apply { textSize = size.width * 0.052f })
                             paint.textSize = size.width * 0.043f
                             paint.color = android.graphics.Color.argb(18, 255, 255, 255)
                             canvas.nativeCanvas.drawText("V P N", size.width * 0.52f, size.height * 0.58f, paint)
