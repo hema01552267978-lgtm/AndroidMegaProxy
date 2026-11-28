@@ -53,6 +53,20 @@ class LocalizedResourcesTest {
     }
 
     @Test
+    fun dashboardLabelsHaveArabicTranslations() {
+        val arabic = stringsIn(resourceFile("values-ar/strings.xml"))
+
+        assertEquals("حالة الاتصال", arabic["dashboard_connection_status"])
+        assertEquals("سرعة الاتصال", arabic["dashboard_connection_speed"])
+        assertEquals("إعدادات السيرفر", arabic["dashboard_server_settings"])
+        assertEquals("إعدادات SSH", arabic["dashboard_ssh_settings"])
+        assertEquals("إعدادات Payload", arabic["dashboard_payload_settings"])
+        assertEquals("البيانات المستخدمة", arabic["dashboard_used_data"])
+        assertEquals("مدة الجلسة", arabic["dashboard_session_duration"])
+        assertEquals("تواصل مع المطور", arabic["dashboard_developer_contact"])
+    }
+
+    @Test
     fun arabicResourcesHaveNoDuplicateStringNames() {
         val file = resourceFile("values-ar/strings.xml")
         val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
