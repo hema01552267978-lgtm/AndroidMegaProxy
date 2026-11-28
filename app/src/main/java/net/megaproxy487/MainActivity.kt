@@ -297,8 +297,7 @@ internal fun MainScreen(
                 scope.launch {
                     val refreshed = withContext(ConfigIoDispatcher) { operationResult {
                         val status = readAlwaysOnVpnStatus(activity)
-                        RefreshedMainConfig(                            status = status,                            profiles = store.sortedProfiles(),
-                            activeProfileId = store.activeProfileId(),
+                        RefreshedMainConfig(                            status = status,                            profiles = store.sortedProfiles(),                            activeProfileId = store.activeProfileId(),
                             connectionProfileId = if (status.enabled && !ProxyVpnService.isRunning && !store.isFailoverActive()) store.alwaysOnProfileId() else store.connectionProfileId(),
                             pendingReconnect = store.hasPendingReconnect(),
                             globalSettings = store.globalConnectionSettings(),
@@ -597,8 +596,7 @@ internal fun MainScreen(
                                             profile.localizedNameWithFlag(activity),
                                             profile.config.type,                                            MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.fillMaxWidth(),                                        )
-                                    },
-                                    onClick = {
+                                    },                                    onClick = {
                                         val useAsAlwaysOn = alwaysOn
                                         if (useAsAlwaysOn || connection != VpnConnectionState.DISCONNECTED) {
                                             withUnlockedKeys(profile) {
@@ -897,8 +895,7 @@ internal fun MainScreen(
     }
     if (showCrashReport) {
         AlertDialog(
-            onDismissRequest = {},
-            title = { DialogTitle(stringResource(R.string.unexpected_stop_title)) },
+            onDismissRequest = {},            title = { DialogTitle(stringResource(R.string.unexpected_stop_title)) },
             text = { ScrollableDialogText(stringResource(R.string.crash_report_saved)) },
             confirmButton = {
                 TextButton(shape = RoundedCornerShape(12.dp), onClick = {
@@ -1048,24 +1045,56 @@ private fun NeonActionTile(
     horizontal: Boolean = false,
     onClick: () -> Unit,
 ) {
+    val accent = when (emoji) {
+        "🌐" -> Color(0xFF28C7F7)
+        "🛡️" -> Color(0xFFFFC247)
+        "⚡" -> Color(0xFFFF8055)
+        "🛠️" -> Color(0xFFC084FC)
+        "📤" -> Color(0xFFE879F9)
+        "📋" -> Color(0xFF60A5FA)
+        "⚙️" -> Color(0xFFB8C0CC)
+        "🧹" -> Color(0xFFFF4055)
+        "🔄" -> Color(0xFF28C7F7)
+        "⭐" -> Color(0xFFFFC247)
+        else -> Color(0xFFFF2638)
+    }
     Card(
-        modifier = modifier.heightIn(min = if (horizontal) 96.dp else 108.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+        modifier = modifier
+            .heightIn(min = if (horizontal) 96.dp else 108.dp)
+            .clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick)
+            .drawWithContent {
+                drawContent()
+                // Layered strokes create the soft neon halo and the crisp illuminated rim.
+                val outer = 8.dp.toPx()
+                val middle = 4.5.dp.toPx()
+                val rim = 1.6.dp.toPx()
+                val corner = androidx.compose.ui.geometry.CornerRadius(20.dp.toPx())
+                drawRoundRect(
+                    color = accent.copy(alpha = 0.13f),
+                    topLeft = androidx.compose.ui.geometry.Offset(outer / 2, outer / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - outer, size.height - outer),
+                    cornerRadius = corner,
+                    style = Stroke(width = outer),
+                )
+                drawRoundRect(
+                    color = accent.copy(alpha = 0.25f),
+                    topLeft = androidx.compose.ui.geometry.Offset(middle / 2, middle / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - middle, size.height - middle),
+                    cornerRadius = corner,
+                    style = Stroke(width = middle),
+                )
+                drawRoundRect(
+                    color = accent.copy(alpha = 0.95f),
+                    topLeft = androidx.compose.ui.geometry.Offset(rim / 2, rim / 2),
+                    size = androidx.compose.ui.geometry.Size(size.width - rim, size.height - rim),
+                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(19.dp.toPx()),
+                    style = Stroke(width = rim),
+                )
+            },
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = when (emoji) { "🌐" -> Color(0xF20A1820); "🛡️" -> Color(0xF21B1609); "⚡" -> Color(0xF21D100B); "🛠️" -> Color(0xF2160F20); "📤" -> Color(0xF21B0D20); "📋" -> Color(0xF210151B); "⚙️" -> Color(0xF2141414); "⭐" -> Color(0xF21B1709); else -> Color(0xF2080808) }),
-        border = BorderStroke(1.5.dp, when (emoji) {
-            "🌐" -> Color(0xFF28C7F7)
-            "🛡️" -> Color(0xFFFFC247)
-            "⚡" -> Color(0xFFFF8055)
-            "🛠️" -> Color(0xFFC084FC)
-            "📤" -> Color(0xFFE879F9)
-            "📋" -> Color(0xFF60A5FA)
-            "⚙️" -> Color(0xFFB8C0CC)
-            "🧹" -> Color(0xFFFF4055)
-            "🔄" -> Color(0xFF28C7F7)
-            "⭐" -> Color(0xFFFFC247)
-            else -> Color(0xFFFF2638)
-        }),
-        elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
+        border = BorderStroke(1.5.dp, accent),
+        elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
     ) {
         if (horizontal) {
             Row(
@@ -1197,8 +1226,7 @@ private fun ConnectionTimingDetails(session: ConnectionSession) {
         seconds < 3_600 -> stringResource(R.string.connection_duration_minutes, seconds / 60)        seconds < 86_400 -> stringResource(R.string.connection_duration_hours_minutes, seconds / 3_600, seconds / 60 % 60)
         else -> stringResource(R.string.connection_duration_days_hours, seconds / 86_400, seconds / 3_600 % 24)
     }
-    Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
-        Text(
+    Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {        Text(
             stringResource(R.string.connection_started_at, startedAt),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
