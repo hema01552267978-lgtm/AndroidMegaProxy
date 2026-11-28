@@ -72,6 +72,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawWithContent
@@ -864,7 +865,7 @@ private fun NeonBrandHeader() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(5.dp),
     ) {
-        Text("👑", fontSize = 34.sp)
+        Text("👑", style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp))
         Text(
             "✯⃝🇵🇸 ELMALOO3N ✯",
             color = Color.White,
