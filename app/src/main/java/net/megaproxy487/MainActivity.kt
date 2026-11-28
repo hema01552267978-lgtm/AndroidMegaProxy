@@ -297,8 +297,7 @@ internal fun MainScreen(
                 scope.launch {
                     val refreshed = withContext(ConfigIoDispatcher) { operationResult {
                         val status = readAlwaysOnVpnStatus(activity)
-                        RefreshedMainConfig(                            status = status,
-                            profiles = store.sortedProfiles(),
+                        RefreshedMainConfig(                            status = status,                            profiles = store.sortedProfiles(),
                             activeProfileId = store.activeProfileId(),
                             connectionProfileId = if (status.enabled && !ProxyVpnService.isRunning && !store.isFailoverActive()) store.alwaysOnProfileId() else store.connectionProfileId(),
                             pendingReconnect = store.hasPendingReconnect(),
@@ -463,7 +462,7 @@ internal fun MainScreen(
                         drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.22f,size.height*.275f),
                             androidx.compose.ui.geometry.Offset(size.width*.26f,size.height*.27f), 3.dp.toPx())
                         drawContent()
-                    }.padding(horizontal = 12.dp, vertical = 10.dp),
+                    }.padding(vertical = if (compactLayout) 7.dp else 9.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (compactLayout) 9.dp else 11.dp),
             ) {
@@ -548,8 +547,8 @@ internal fun MainScreen(
                 Card(
                     Modifier.fillMaxWidth().clickable { profileMenuExpanded = true },
                     shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 7.dp),
+                    border = BorderStroke(1.5.dp, Color(0xFFFF4055)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = profileColor,
                         contentColor = onProfileColor,
@@ -597,8 +596,7 @@ internal fun MainScreen(
                                         ProfileSelectorLabel(
                                             profile.localizedNameWithFlag(activity),
                                             profile.config.type,                                            MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.fillMaxWidth(),
-                                        )
+                                            modifier = Modifier.fillMaxWidth(),                                        )
                                     },
                                     onClick = {
                                         val useAsAlwaysOn = alwaysOn
@@ -766,7 +764,7 @@ internal fun MainScreen(
                 NeonActionTile("🌐", stringResource(R.string.dashboard_server_settings), stringResource(R.string.dashboard_choose_server), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
                 NeonActionTile("🛡️", stringResource(R.string.dashboard_ssh_settings), stringResource(R.string.dashboard_ssh_payload), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NeonActionTile("⚡", stringResource(R.string.dashboard_payload_settings), stringResource(R.string.dashboard_custom_payload), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
                 NeonActionTile("🛠️", stringResource(R.string.dashboard_advanced_settings), stringResource(R.string.dashboard_dns_more), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onOpenSettings() }
             }
@@ -897,7 +895,6 @@ internal fun MainScreen(
             }
             }        }
     }
-
     if (showCrashReport) {
         AlertDialog(
             onDismissRequest = {},
@@ -1022,16 +1019,16 @@ private fun NeonInfoCard(
     modifier: Modifier = Modifier,
 ) {
     Card(
-        modifier = modifier.heightIn(min = 94.dp),
+        modifier = modifier.heightIn(min = 86.dp),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xEF050505)),
         border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
     ) {
         Row(
-            Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(7.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
         ) {
             Text(icon, color = accent, style = MaterialTheme.typography.headlineMedium)
             Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -1197,8 +1194,7 @@ private fun ConnectionTimingDetails(session: ConnectionSession) {
     val seconds = duration.seconds
     val elapsed = when {
         seconds < 60 -> stringResource(R.string.connection_duration_seconds, seconds)        seconds < 600 -> stringResource(R.string.connection_duration_minutes_seconds, seconds / 60, seconds % 60)
-        seconds < 3_600 -> stringResource(R.string.connection_duration_minutes, seconds / 60)
-        seconds < 86_400 -> stringResource(R.string.connection_duration_hours_minutes, seconds / 3_600, seconds / 60 % 60)
+        seconds < 3_600 -> stringResource(R.string.connection_duration_minutes, seconds / 60)        seconds < 86_400 -> stringResource(R.string.connection_duration_hours_minutes, seconds / 3_600, seconds / 60 % 60)
         else -> stringResource(R.string.connection_duration_days_hours, seconds / 86_400, seconds / 3_600 % 24)
     }
     Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
