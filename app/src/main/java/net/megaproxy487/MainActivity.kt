@@ -465,7 +465,7 @@ internal fun MainScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-            NeonBrandHeader(onMenu = onOpenDiagnostics, onSettings = onOpenSettings)
+            NeonBrandHeader(onMenu = onOpenDiagnostics, onSettings = onOpenSettings, compact = maxWidth < 360.dp)
             SaveStatusBanner()
             val connected = connection == VpnConnectionState.CONNECTED
             val statusLabel = when (connection) {
@@ -765,14 +765,15 @@ internal fun MainScreen(
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NeonActionTile("📤", "مشاركة", "التطبيق", Modifier.weight(1f)) {
                     runCatching {
-                        activity.startActivity(Intent(Intent.ACTION_SEND).apply {
+                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
                             putExtra(Intent.EXTRA_TEXT, "ELMALOO3N VPN")
-                        })
+                        }
+                        activity.startActivity(Intent.createChooser(sendIntent, "مشاركة ELMALOO3N VPN"))
                     }.onFailure { error = activity.uiText(R.string.no_browser) }
                 }
-                NeonActionTile("🧹", "مسح", "البيانات", Modifier.weight(1f)) { onOpenSettings() }
-                NeonActionTile("🔄", "إعادة", "تعيين", Modifier.weight(1f)) { onOpenSettings() }
+                NeonActionTile("📋", "سجل", "التشخيص", Modifier.weight(1f)) { onOpenDiagnostics() }
+                NeonActionTile("⚙️", "إعدادات", "التطبيق", Modifier.weight(1f)) { onOpenSettings() }
                 NeonActionTile("⭐", "تقييم", "التطبيق", Modifier.weight(1f)) {
                     val marketUri = Uri.parse("market://details?id=${activity.packageName}")
                     val webUri = Uri.parse("https://play.google.com/store/apps/details?id=${activity.packageName}")
@@ -943,7 +944,7 @@ internal fun MainScreen(
 
 
 @Composable
-private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit) {
+private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit, compact: Boolean = false) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -965,13 +966,13 @@ private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit) {
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp))
             }
         }
-        Text("👑", color = Color(0xFFFFC83D), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 48.sp,
+        Text("👑", color = Color(0xFFFFC83D), style = MaterialTheme.typography.headlineLarge.copy(fontSize = if (compact) 40.sp else 48.sp,
             shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFFB300), blurRadius = 18f)))
         Text(
             "✹⃝🇵🇸⃝ ELMALOO3N ✯",
             color = Color.White,
             style = MaterialTheme.typography.headlineMedium.copy(
-                fontSize = 29.sp, letterSpacing = 0.6.sp,
+                fontSize = if (compact) 24.sp else 29.sp, letterSpacing = 0.6.sp,
                 shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFF2638), blurRadius = 18f),
             ),
             textAlign = TextAlign.Center,
@@ -989,7 +990,7 @@ private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit) {
                     letterSpacing = 6.sp,
                     shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFFA0AA), blurRadius = 8f),
                 ),
-                modifier = Modifier.padding(horizontal = 35.dp, vertical = 2.dp))
+                modifier = Modifier.padding(horizontal = if (compact) 28.dp else 35.dp, vertical = 2.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFFF2638)))
