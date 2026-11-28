@@ -92,6 +92,7 @@ import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import net.megaproxy487.uiStringResource as stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -450,16 +451,50 @@ internal fun MainScreen(
                                     androidx.compose.ui.geometry.Offset((minX+x*(maxX-minX))*size.width,(minY+y*(maxY-minY))*size.height))
                             }
                         }
-                        // Hooded guardian silhouette on the left, matching the reference mood.
-                        val hoodCenter = androidx.compose.ui.geometry.Offset(size.width * 0.19f, size.height * 0.27f)
-                        drawCircle(Color(0xFF08080A), radius = size.width * 0.145f, center = hoodCenter)
-                        drawCircle(Color(0xFF65101B), radius = size.width * 0.151f, center = hoodCenter, style = Stroke(width = 2.dp.toPx()))
-                        drawOval(Color(0xFF09090B), topLeft = androidx.compose.ui.geometry.Offset(size.width * 0.015f, size.height * 0.29f),
-                            size = androidx.compose.ui.geometry.Size(size.width * 0.37f, size.height * 0.18f))
-                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.15f,size.height*.27f),
-                            androidx.compose.ui.geometry.Offset(size.width*.19f,size.height*.275f), 3.dp.toPx())
-                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.22f,size.height*.275f),
-                            androidx.compose.ui.geometry.Offset(size.width*.26f,size.height*.27f), 3.dp.toPx())
+                        // Stylized hooded hacker: cloak silhouette, hood rim and glowing red visor.
+                        val hoodCenter = androidx.compose.ui.geometry.Offset(size.width * 0.20f, size.height * 0.255f)
+                        val cloak = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(size.width * 0.015f, size.height * 0.49f)
+                            quadraticTo(size.width * 0.035f, size.height * 0.34f, size.width * 0.105f, size.height * 0.315f)
+                            quadraticTo(size.width * 0.20f, size.height * 0.275f, size.width * 0.295f, size.height * 0.315f)
+                            quadraticTo(size.width * 0.365f, size.height * 0.35f, size.width * 0.39f, size.height * 0.49f)
+                            close()
+                        }
+                        drawPath(cloak, Color(0xFF050507))
+                        drawPath(cloak, Color(0xFF65101B).copy(alpha = 0.72f), style = Stroke(width = 2.2.dp.toPx()))
+                        drawCircle(Color(0xFF070709), radius = size.width * 0.145f, center = hoodCenter)
+                        drawCircle(Color(0xFF8D1425).copy(alpha = 0.82f), radius = size.width * 0.151f, center = hoodCenter, style = Stroke(width = 2.4.dp.toPx()))
+                        drawCircle(Color(0xFFFF2638).copy(alpha = 0.22f), radius = size.width * 0.162f, center = hoodCenter, style = Stroke(width = 5.dp.toPx()))
+                        val face = androidx.compose.ui.graphics.Path().apply {
+                            moveTo(size.width * 0.115f, size.height * 0.245f)
+                            quadraticTo(size.width * 0.20f, size.height * 0.17f, size.width * 0.285f, size.height * 0.245f)
+                            lineTo(size.width * 0.265f, size.height * 0.335f)
+                            quadraticTo(size.width * 0.20f, size.height * 0.385f, size.width * 0.135f, size.height * 0.335f)
+                            close()
+                        }
+                        drawPath(face, Color(0xFF111115))
+                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.145f,size.height*.267f),
+                            androidx.compose.ui.geometry.Offset(size.width*.188f,size.height*.278f), 3.2.dp.toPx())
+                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.212f,size.height*.278f),
+                            androidx.compose.ui.geometry.Offset(size.width*.255f,size.height*.267f), 3.2.dp.toPx())
+                        drawLine(Color(0xFFFF6673).copy(alpha = 0.8f), androidx.compose.ui.geometry.Offset(size.width*.16f,size.height*.302f),
+                            androidx.compose.ui.geometry.Offset(size.width*.24f,size.height*.302f), 1.dp.toPx())
+                        // Low-opacity brand watermark behind the actual interactive controls.
+                        drawIntoCanvas { canvas ->
+                            val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
+                                color = android.graphics.Color.argb(22, 255, 38, 56)
+                                textSize = size.width * 0.105f
+                                typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
+                                textAlign = android.graphics.Paint.Align.CENTER
+                            }
+                            canvas.nativeCanvas.save()
+                            canvas.nativeCanvas.rotate(-18f, size.width * 0.52f, size.height * 0.52f)
+                            canvas.nativeCanvas.drawText("ELMALOO3N", size.width * 0.52f, size.height * 0.53f, paint)
+                            paint.textSize = size.width * 0.043f
+                            paint.color = android.graphics.Color.argb(18, 255, 255, 255)
+                            canvas.nativeCanvas.drawText("V P N", size.width * 0.52f, size.height * 0.58f, paint)
+                            canvas.nativeCanvas.restore()
+                        }
                         drawContent()
                     }.padding(vertical = if (compactLayout) 7.dp else 9.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
