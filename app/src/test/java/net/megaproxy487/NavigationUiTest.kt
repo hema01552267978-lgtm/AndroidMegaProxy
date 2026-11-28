@@ -61,7 +61,7 @@ class NavigationUiTest : MainUiTestBase() {
     @Test fun addProfileAndBackReturnToListWithoutCreatingEmptyDraft() {
         content { MegaProxyNavHost(activity, readConnectionStats = { null }) }
         icon(R.string.main_actions).performClick()
-        node(R.string.settings).performClick()
+        compose.onNodeWithTag("dashboard-menu-settings").performClick()
         node(R.string.profiles).performClick()
         node(R.string.add_profile).performClick()
         drainConfigIo()
