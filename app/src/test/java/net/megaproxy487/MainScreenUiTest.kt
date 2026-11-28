@@ -42,10 +42,10 @@ class MainScreenUiTest : MainUiTestBase() {
             )
         }
         icon(R.string.main_actions).performClick()
-        node(R.string.visibility).assertIsDisplayed().performClick()
+        compose.onNodeWithTag("dashboard-menu-visibility").assertIsDisplayed().performClick()
         compose.runOnIdle { assertTrue(visibilityOpened) }
         icon(R.string.main_actions).performClick()
-        node(R.string.settings).assertIsDisplayed().performClick()
+        compose.onNodeWithTag("dashboard-menu-settings").assertIsDisplayed().performClick()
         compose.runOnIdle { assertTrue(settingsOpened) }
         noCommand()
     }
@@ -102,7 +102,7 @@ class MainScreenUiTest : MainUiTestBase() {
 
     @Test fun connectDispatchesStartAndPersistsDesiredState() {
         screen()
-        node(R.string.connect).performScrollTo().assertIsEnabled().performClick()
+        node(R.string.dashboard_connect_now).performScrollTo().assertIsEnabled().performClick()
         command("START_MANUAL")
         assertTrue(store.isConnectionDesired())
     }
@@ -114,7 +114,7 @@ class MainScreenUiTest : MainUiTestBase() {
         store.saveGlobalConnectionSettings(store.globalConnectionSettings().copy(
             sshAuthMode = net.megaproxy487.model.SshAuthMode.PASSWORD_ONLY))
         screen()
-        node(R.string.connect).performScrollTo().performClick()
+        node(R.string.dashboard_connect_now).performScrollTo().performClick()
         command("START_MANUAL")
     }
 
@@ -122,7 +122,7 @@ class MainScreenUiTest : MainUiTestBase() {
         val consent = Intent("test.VPN_CONSENT")
         ShadowVpnService.setPrepareResult(consent)
         screen()
-        node(R.string.connect).performScrollTo().performClick()
+        node(R.string.dashboard_connect_now).performScrollTo().performClick()
         noCommand()
         compose.runOnIdle {
             ShadowVpnService.setPrepareResult(null)
@@ -174,7 +174,7 @@ class MainScreenUiTest : MainUiTestBase() {
         store.saveProfile(store.activeProfile().let { it.copy(config = it.config.copy(host = "")) })
         var edited: String? = null
         content { MainScreen(activity, {}, {}, { edited = it }, onOpenSplitTunnel = {}, readConnectionStats = { null }) }
-        node(R.string.connect).performScrollTo().assertIsNotEnabled()
+        node(R.string.dashboard_connect_now).performScrollTo().assertIsNotEnabled()
         node(R.string.configure).performScrollTo().performClick()
         compose.runOnIdle { assertEquals(store.activeProfileId(), edited) }
     }
@@ -183,7 +183,7 @@ class MainScreenUiTest : MainUiTestBase() {
         VpnRuntimeState.update(VpnConnectionState.CONNECTING)
         screen()
         icon(R.string.main_actions).performClick()
-        node(R.string.diagnostics).assertIsNotEnabled()
+        compose.onNodeWithTag("dashboard-menu-diagnostics").assertIsNotEnabled()
         compose.runOnIdle { activity.onBackPressedDispatcher.onBackPressed() }
         node(R.string.disconnect).performScrollTo().assertIsEnabled().performClick()
         command("STOP")
@@ -204,13 +204,13 @@ class MainScreenUiTest : MainUiTestBase() {
     @Test fun alwaysOnDisablesManualConnectionControl() {
         Settings.Secure.putString(activity.contentResolver, "always_on_vpn_app", activity.packageName)
         screen()
-        node(R.string.connect).performScrollTo().assertIsNotEnabled()
+        node(R.string.dashboard_connect_now).performScrollTo().assertIsNotEnabled()
     }
 
     @Test fun anotherAlwaysOnProviderShowsConflictInsteadOfStartingVpn() {
         Settings.Secure.putString(activity.contentResolver, "always_on_vpn_app", "other.vpn")
         screen()
-        node(R.string.connect).performScrollTo().performClick()
+        node(R.string.dashboard_connect_now).performScrollTo().performClick()
         node(R.string.always_on_conflict_title).assertIsDisplayed()
         noCommand()
     }
@@ -219,7 +219,7 @@ class MainScreenUiTest : MainUiTestBase() {
         val consent = Intent("test.VPN_CONSENT")
         ShadowVpnService.setPrepareResult(consent)
         screen()
-        node(R.string.connect).performScrollTo().performClick()
+        node(R.string.dashboard_connect_now).performScrollTo().performClick()
         compose.runOnIdle { shadowOf(activity).receiveResult(consent, android.app.Activity.RESULT_CANCELED, null) }
         node(R.string.vpn_permission_denied).assertIsDisplayed()
         node(R.string.always_on_conflict_title).assertDoesNotExist()
