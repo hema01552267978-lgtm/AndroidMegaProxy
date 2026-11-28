@@ -470,10 +470,15 @@ internal fun MainScreen(
                 VpnConnectionState.DISCONNECTED -> activity.uiText(R.string.status_disconnected)
             }
             val statusColor = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-            Card(Modifier.fillMaxWidth().semantics {
-                liveRegion = LiveRegionMode.Polite
-                stateDescription = statusLabel
-            }) {
+            Card(
+                modifier = Modifier.fillMaxWidth().semantics {
+                    liveRegion = LiveRegionMode.Polite
+                    stateDescription = statusLabel
+                },
+                shape = RoundedCornerShape(20.dp),
+                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+            ) {
                 Column(
                     Modifier.fillMaxWidth().padding(16.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
@@ -655,7 +660,7 @@ internal fun MainScreen(
                     )
                 }
             }
-            Button(shape = RoundedCornerShape(12.dp),
+            Button(shape = RoundedCornerShape(18.dp),
                 onClick = {
                     if (alwaysOn) {
                         scope.launch { systemVpnStatus = withContext(net.megaproxy487.data.ConfigIoDispatcher) { readAlwaysOnVpnStatus(activity) } }
@@ -834,7 +839,12 @@ private data class RefreshedMainConfig(
 internal fun ConnectionStatsCard(stats: DisplayedConnectionStats, quic: Boolean = false) {
     val context = androidx.compose.ui.platform.LocalContext.current
     val unitSystem = TrafficUnitPreferences.current(context)
-    Card(Modifier.fillMaxWidth()) {
+    Card(
+        modifier = Modifier.fillMaxWidth(),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
+        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline.copy(alpha = 0.35f)),
+    ) {
         AdaptiveStatColumns(Modifier.padding(14.dp)) { statModifier ->
             StatValue(
                 label = stringResource(R.string.traffic_download),
