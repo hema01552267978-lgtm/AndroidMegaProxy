@@ -937,6 +937,7 @@ internal fun MainScreen(
                 }
             }
             }
+            }
         }
     }
     if (showCrashReport) {
