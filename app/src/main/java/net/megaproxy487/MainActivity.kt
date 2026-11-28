@@ -19,6 +19,7 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -82,7 +83,9 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.LinkAnnotation
 import androidx.compose.ui.text.SpanStyle
@@ -418,9 +421,16 @@ internal fun MainScreen(
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             val profileMenuMaxHeight = maxHeight
             val compactLayout = maxWidth < 360.dp
-            Column(
+            Box(Modifier.fillMaxSize()) {
+                Image(
+                    painter = painterResource(id = R.drawable.elmalo3n_background),
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize().graphicsLayer { alpha = 0.58f },
+                )
+                Column(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
-                    .background(Brush.radialGradient(colors = listOf(Color(0xFF260B10), Color(0xFF0B0507), Color(0xFF020202)), radius = 1100f))
+                    .background(Brush.radialGradient(colors = listOf(Color(0xCC260B10), Color(0xC90B0507), Color(0xD9020202)), radius = 1100f))
                     .padding(horizontal = if (compactLayout) 10.dp else 16.dp, vertical = 7.dp)
                     .drawWithContent {
                         val glow = Color(0x55FF1830)
@@ -926,7 +936,8 @@ internal fun MainScreen(
                     Text("🇵🇸", style = MaterialTheme.typography.headlineLarge)
                 }
             }
-            }        }
+            }
+        }
     }
     if (showCrashReport) {
         AlertDialog(
