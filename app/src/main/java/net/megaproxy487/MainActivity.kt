@@ -442,6 +442,9 @@ internal fun MainScreen(
             ) {
             NeonBrandHeader(onDiagnostics = onOpenDiagnostics, onVisibility = onOpenVisibility, onSettings = onOpenSettings, diagnosticsEnabled = connection != VpnConnectionState.CONNECTING, compact = screenWidth < 360.dp)
             SaveStatusBanner()
+            error?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
+            }
             val connected = connection == VpnConnectionState.CONNECTED
             val statusLabel = when (connection) {
                 VpnConnectionState.CONNECTED -> activity.uiText(R.string.status_connected)
@@ -799,9 +802,6 @@ internal fun MainScreen(
                         }
                     }
                 }
-            }
-            error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp))
             }
             if (alwaysOn) {
                 Text(
