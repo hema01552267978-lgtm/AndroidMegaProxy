@@ -863,6 +863,7 @@ internal fun MainScreen(
                     Text("🇵🇸", style = MaterialTheme.typography.headlineLarge)
                 }
             }
+            Text("👑  معًا نحو إنترنت حر وآمن  👑", color = Color.White, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
             }        }
     }
     if (showCrashReport) {
