@@ -61,6 +61,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.TopAppBar
+import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import net.megaproxy487.data.ConfigWrites
@@ -89,6 +90,7 @@ import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import net.megaproxy487.uiStringResource as stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -414,6 +416,11 @@ internal fun MainScreen(
         topBar = {
             TopAppBar(
                 title = { Text("✹ ELMALOO3N VPN ✹", color = Color.White, style = MaterialTheme.typography.titleLarge) },
+                colors = TopAppBarDefaults.topAppBarColors(
+                    containerColor = Color(0xFF100509),
+                    titleContentColor = Color.White,
+                    actionIconContentColor = Color(0xFFFF5367),
+                ),
                 actions = {
                     Box {
                         IconButton(onClick = { actionsMenuExpanded = true }) {
@@ -460,7 +467,14 @@ internal fun MainScreen(
             val profileMenuMaxHeight = maxHeight
             Column(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
-                    .background(Brush.radialGradient(colors = listOf(Color(0xFF351018), Color(0xFF100609), Color(0xFF030303)), radius = 1100f)).padding(horizontal = 12.dp, vertical = 10.dp),
+                    .background(Brush.radialGradient(colors = listOf(Color(0xFF351018), Color(0xFF100609), Color(0xFF030303)), radius = 1100f))
+                    .drawWithContent {
+                        val glow = Color(0x22FF3048)
+                        drawCircle(glow, radius = size.minDimension * 0.43f, center = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.27f), style = Stroke(width = 1.dp.toPx()))
+                        drawCircle(glow.copy(alpha = 0.55f), radius = size.minDimension * 0.34f, center = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.27f), style = Stroke(width = 1.dp.toPx()))
+                        drawCircle(glow.copy(alpha = 0.35f), radius = size.minDimension * 0.25f, center = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.27f), style = Stroke(width = 1.dp.toPx()))
+                        drawContent()
+                    }.padding(horizontal = 12.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -478,9 +492,10 @@ internal fun MainScreen(
                     liveRegion = LiveRegionMode.Polite
                     stateDescription = statusLabel
                 },
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xFF090909)),
-                border = BorderStroke(1.dp, Color(0xFFFF2638)),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xE6090709)),
+                border = BorderStroke(1.2.dp, Color(0xFFFF354C)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 7.dp),
             ) {
                 Column(
                     Modifier.fillMaxWidth().padding(16.dp),
@@ -663,7 +678,7 @@ internal fun MainScreen(
                     )
                 }
             }
-            Button(shape = RoundedCornerShape(42.dp),
+            Button(shape = RoundedCornerShape(30.dp),
                 onClick = {
                     if (alwaysOn) {
                         scope.launch { systemVpnStatus = withContext(net.megaproxy487.data.ConfigIoDispatcher) { readAlwaysOnVpnStatus(activity) } }
@@ -675,13 +690,13 @@ internal fun MainScreen(
                     }
                 },
                 enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                modifier = Modifier.fillMaxWidth().height(88.dp),
+                modifier = Modifier.fillMaxWidth().height(100.dp),
                 colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFD90018), contentColor = Color.White,
+                    containerColor = Color(0xFFE00020), contentColor = Color.White,
                     disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
                 ),
                 border = BorderStroke(2.dp, Color(0xFFFF6673)),
-                elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 12.dp, pressedElevation = 3.dp),
+                elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 16.dp, pressedElevation = 3.dp),
             ) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
