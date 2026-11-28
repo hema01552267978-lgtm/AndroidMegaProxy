@@ -487,60 +487,46 @@ internal fun MainScreen(
                 VpnConnectionState.DISCONNECTED -> activity.uiText(R.string.status_disconnected)
             }
             val statusColor = if (connected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant
-            Card(
-                modifier = Modifier.fillMaxWidth().semantics {
-                    liveRegion = LiveRegionMode.Polite
-                    stateDescription = statusLabel
-                },
-                shape = RoundedCornerShape(22.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xE6090709)),
-                border = BorderStroke(1.2.dp, Color(0xFFFF354C)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 7.dp),
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Column(
-                    Modifier.fillMaxWidth().padding(16.dp),
-                    horizontalAlignment = Alignment.CenterHorizontally,
-                    verticalArrangement = Arrangement.spacedBy(8.dp),
-                ) {
-                    Row(
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        Icon(
-                            if (connected) Icons.Filled.CheckCircle else Icons.Outlined.RadioButtonUnchecked,
-                            contentDescription = null,
-                            tint = statusColor,
-                        )
-                        Text(
-                            if (connection == VpnConnectionState.CONNECTING) activity.uiText(R.string.status_connecting_progress) else statusLabel,
-                            style = MaterialTheme.typography.titleLarge,
-                            color = statusColor,
-                            modifier = Modifier.weight(1f, fill = false),
-                        )
-                    }
-                    if (alwaysOn) {
-                        Text(
-                            if (lockdown) activity.uiText(R.string.always_on_lockdown) else activity.uiText(R.string.always_on_badge),
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
-                    if (connected && transportProtocol != VpnTransportProtocol.UNKNOWN) {
-                        val transportLabel = when (transportProtocol) {
-                            VpnTransportProtocol.SOCKS5 -> stringResource(R.string.option_proxytype_socks5)
-                            VpnTransportProtocol.HTTP_1_1 -> stringResource(R.string.transport_http_1_1)
-                            VpnTransportProtocol.HTTP_3 -> stringResource(R.string.transport_http_3)
-                            VpnTransportProtocol.HTTP_2 -> stringResource(R.string.transport_http_2)
-                            VpnTransportProtocol.SSH_MULTIPLEXED -> stringResource(R.string.transport_ssh_multiplexed)
-                            VpnTransportProtocol.UNKNOWN -> ""
-                        }
-                        Text(
-                            transportLabel,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                        )
-                    }
+                NeonInfoCard(
+                    title = "حالة الاتصال",
+                    value = statusLabel,
+                    icon = if (connected) "✓" else "⛓",
+                    accent = if (connected) Color(0xFF00E676) else Color(0xFFFF2638),
+                    modifier = Modifier.weight(1f),
+                )
+                NeonInfoCard(
+                    title = "سرعة الاتصال",
+                    value = connectionStats?.let {
+                        String.format(java.util.Locale.US, "%.2f Mbps",
+                            (it.downloadBytesPerSecond + it.uploadBytesPerSecond) * 8.0 / 1_000_000.0)
+                    } ?: "0.00 Mbps",
+                    icon = "⚡",
+                    accent = Color(0xFF00B8FF),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            if (alwaysOn) {
+                Text(
+                    if (lockdown) activity.uiText(R.string.always_on_lockdown) else activity.uiText(R.string.always_on_badge),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = Color(0xFFFFB7C0),
+                )
+            }
+            if (connected && transportProtocol != VpnTransportProtocol.UNKNOWN) {
+                val transportLabel = when (transportProtocol) {
+                    VpnTransportProtocol.SOCKS5 -> stringResource(R.string.option_proxytype_socks5)
+                    VpnTransportProtocol.HTTP_1_1 -> stringResource(R.string.transport_http_1_1)
+                    VpnTransportProtocol.HTTP_3 -> stringResource(R.string.transport_http_3)
+                    VpnTransportProtocol.HTTP_2 -> stringResource(R.string.transport_http_2)
+                    VpnTransportProtocol.SSH_MULTIPLEXED -> stringResource(R.string.transport_ssh_multiplexed)
+                    VpnTransportProtocol.UNKNOWN -> ""
                 }
+                Text(transportLabel, style = MaterialTheme.typography.bodySmall, color = Color(0xFFFFAAB5))
             }
             if (http3Fallback) {
                 Text(stringResource(R.string.http3_fallback_warning), color = MaterialTheme.colorScheme.tertiary,
@@ -875,42 +861,64 @@ internal fun MainScreen(
 
 @Composable
 private fun NeonBrandHeader() {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 2.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(2.dp),
+    ) {
+        Text("👑", color = Color(0xFFFFC83D), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 43.sp))
+        Text(
+            "✦⃝🇵🇸⃝ ELMALoo3n ✦",
+            color = Color.White,
+            style = MaterialTheme.typography.headlineMedium.copy(
+                fontSize = 29.sp, letterSpacing = 0.2.sp,
+                shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFF2638), blurRadius = 14f),
+            ),
+            textAlign = TextAlign.Center,
+        )
+        Surface(
+            color = Color(0xFFB90020),
+            shape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp),
+            border = BorderStroke(2.dp, Color(0xFFFF6673)),
+            shadowElevation = 10.dp,
+        ) {
+            Text("V P N", color = Color.White,
+                style = MaterialTheme.typography.titleLarge.copy(letterSpacing = 5.sp),
+                modifier = Modifier.padding(horizontal = 35.dp, vertical = 2.dp))
+        }
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
+            Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFFF2638)))
+            Text("حرية التصفح .. بدون قيود", color = Color.White,
+                style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
+            Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFFF2638)))
+        }
+    }
+}
+
+@Composable
+private fun NeonInfoCard(
+    title: String,
+    value: String,
+    icon: String,
+    accent: Color,
+    modifier: Modifier = Modifier,
+) {
     Card(
-        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
-        shape = RoundedCornerShape(26.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xB5090508)),
-        border = BorderStroke(1.dp, Color(0x99FF2638)),
+        modifier = modifier.heightIn(min = 94.dp),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xEF050505)),
+        border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
     ) {
-        Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp)) {
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(3.dp),
-            ) {
-                Text("👑", style = MaterialTheme.typography.headlineLarge.copy(fontSize = 35.sp))
-                Text(
-                    "✹⃝🇵🇸 ELMALOO3N ✯",
-                    color = Color.White,
-                    style = MaterialTheme.typography.headlineMedium.copy(
-                        fontSize = 27.sp, letterSpacing = 1.2.sp,
-                    ),
-                    textAlign = TextAlign.Center,
-                )
-                Surface(
-                    color = Color(0xFFB00020),
-                    shape = RoundedCornerShape(50),
-                    border = BorderStroke(1.dp, Color(0xFFFF7A86)),
-                    shadowElevation = 7.dp,
-                ) {
-                    Text("V P N", color = Color.White,
-                        style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 5.sp),
-                        modifier = Modifier.padding(horizontal = 27.dp, vertical = 4.dp))
-                }
-                Text("حرية التصفح • بدون قيود", color = Color(0xFFFF6575),
-                    style = MaterialTheme.typography.titleMedium)
-                Text("🌍  اتصال آمن وسريع أينما كنت  🌍", color = Color(0xFFE0D7D9),
-                    style = MaterialTheme.typography.bodySmall)
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 9.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(7.dp),
+        ) {
+            Text(icon, color = accent, style = MaterialTheme.typography.headlineMedium)
+            Column(Modifier.weight(1f), horizontalAlignment = Alignment.CenterHorizontally) {
+                Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall, textAlign = TextAlign.Center)
+                Text(value, color = accent, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, maxLines = 2)
             }
         }
     }
@@ -927,27 +935,23 @@ private fun NeonActionTile(
     Card(
         modifier = modifier.heightIn(min = 112.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xE6100A0D)),
-        border = BorderStroke(1.dp, Color(0xFFFF344B)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xF2080808)),
+        border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
     ) {
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 13.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(5.dp),
+        Row(
+            Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(9.dp),
         ) {
-            Surface(
-                shape = RoundedCornerShape(15.dp),
-                color = Color(0xFF390D17),
-                border = BorderStroke(1.dp, Color(0x88FF5367)),
-            ) {
-                Text(emoji, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 26.sp),
-                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp))
+            Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 35.sp))
+            Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium,
+                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall,
+                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
-            Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall,
-                textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(subtitle, color = Color(0xFFD1BFC3), style = MaterialTheme.typography.bodySmall,
-                textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.White)
         }
     }
 }
