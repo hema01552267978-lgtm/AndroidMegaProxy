@@ -480,14 +480,14 @@ internal fun MainScreen(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 NeonInfoCard(
-                    title = "حالة الاتصال",
+                    title = stringResource(R.string.dashboard_connection_status),
                     value = statusLabel,
                     icon = if (connected) "✓" else "⛓",
                     accent = if (connected) Color(0xFF00E676) else Color(0xFFFF2638),
                     modifier = Modifier.weight(1f),
                 )
                 NeonInfoCard(
-                    title = "سرعة الاتصال",
+                    title = stringResource(R.string.dashboard_connection_speed),
                     value = connectionStats?.let {
                         String.format(java.util.Locale.US, "%.2f Mbps",
                             (it.downloadBytesPerSecond + it.uploadBytesPerSecond) * 8.0 / 1_000_000.0)
@@ -690,13 +690,13 @@ internal fun MainScreen(
                         Text(
                             when (connection) {
                                 VpnConnectionState.CONNECTED, VpnConnectionState.CONNECTING -> stringResource(R.string.disconnect)
-                                VpnConnectionState.DISCONNECTED -> "اتصال الآن"
+                                VpnConnectionState.DISCONNECTED -> stringResource(R.string.dashboard_connect_now)
                             },
                             style = MaterialTheme.typography.titleLarge,
                             textAlign = TextAlign.Center,
                             maxLines = 2,
                         )
-                        Text("اتصال آمن", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                        Text(stringResource(R.string.dashboard_secure_connection), style = MaterialTheme.typography.labelMedium, color = Color.White)
                     }
                 }
                 Text("❮❮", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
@@ -732,7 +732,7 @@ internal fun MainScreen(
                 ) {
                     Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("🗄️", style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
-                        Text("البيانات المستخدمة", color = Color.White,
+                        Text(stringResource(R.string.dashboard_used_data), color = Color.White,
                             style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
                             textAlign = TextAlign.Center, maxLines = 2)
                         Text(String.format(java.util.Locale.US, "%.2f MB", usedBytes / 1048576.0),
@@ -742,7 +742,7 @@ internal fun MainScreen(
                     Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66FF2638)))
                     Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("◷", color = Color(0xFF00D9F5), style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
-                        Text("مدة الجلسة", color = Color.White,
+                        Text(stringResource(R.string.dashboard_session_duration), color = Color.White,
                             style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
                             textAlign = TextAlign.Center, maxLines = 2)
                         Text(String.format(java.util.Locale.US, "%02d:%02d:%02d",
@@ -753,25 +753,25 @@ internal fun MainScreen(
                     Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66FF2638)))
                     Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("🌐", style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
-                        Text("الخادم الحالي", color = Color.White,
+                        Text(stringResource(R.string.dashboard_current_server), color = Color.White,
                             style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
                             textAlign = TextAlign.Center, maxLines = 2)
-                        Text(if (connected) activeProfile.localizedName(activity) else "غير متصل",
+                        Text(if (connected) activeProfile.localizedName(activity) else stringResource(R.string.dashboard_not_connected),
                             color = Color(0xFFD64CFF), style = MaterialTheme.typography.titleSmall.copy(fontSize = if (compactLayout) 11.sp else 14.sp),
                             textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                NeonActionTile("🌐", "إعدادات السيرفر", "اختر أقرب خادم", Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
-                NeonActionTile("🛡️", "إعدادات SSH", "SSH Payload", Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🌐", stringResource(R.string.dashboard_server_settings), stringResource(R.string.dashboard_choose_server), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🛡️", stringResource(R.string.dashboard_ssh_settings), stringResource(R.string.dashboard_ssh_payload), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                NeonActionTile("⚡", "إعدادات Payload", "Payload مخصص", Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
-                NeonActionTile("🛠️", "إعدادات متقدمة", "DNS والمزيد", Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onOpenSettings() }
+                NeonActionTile("⚡", stringResource(R.string.dashboard_payload_settings), stringResource(R.string.dashboard_custom_payload), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🛠️", stringResource(R.string.dashboard_advanced_settings), stringResource(R.string.dashboard_dns_more), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onOpenSettings() }
             }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NeonActionTile("📤", "مشاركة", "التطبيق", Modifier.weight(1f)) {
+                NeonActionTile("📤", stringResource(R.string.dashboard_share), stringResource(R.string.dashboard_application), Modifier.weight(1f)) {
                     runCatching {
                         val sendIntent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
@@ -780,9 +780,9 @@ internal fun MainScreen(
                         activity.startActivity(Intent.createChooser(sendIntent, "مشاركة ELMALOO3N VPN"))
                     }.onFailure { error = activity.uiText(R.string.no_browser) }
                 }
-                NeonActionTile("📋", "سجل", "التشخيص", Modifier.weight(1f)) { onOpenDiagnostics() }
-                NeonActionTile("⚙️", "إعدادات", "التطبيق", Modifier.weight(1f)) { onOpenSettings() }
-                NeonActionTile("⭐", "تقييم", "التطبيق", Modifier.weight(1f)) {
+                NeonActionTile("📋", stringResource(R.string.dashboard_diagnostics), "التشخيص", Modifier.weight(1f)) { onOpenDiagnostics() }
+                NeonActionTile("⚙️", stringResource(R.string.dashboard_settings), stringResource(R.string.dashboard_application), Modifier.weight(1f)) { onOpenSettings() }
+                NeonActionTile("⭐", stringResource(R.string.dashboard_rate), stringResource(R.string.dashboard_application), Modifier.weight(1f)) {
                     val marketUri = Uri.parse("market://details?id=${activity.packageName}")
                     val webUri = Uri.parse("https://play.google.com/store/apps/details?id=${activity.packageName}")
                     try {
@@ -883,7 +883,7 @@ internal fun MainScreen(
                     horizontalArrangement = Arrangement.SpaceEvenly) {
                     Text("🇵🇸", style = MaterialTheme.typography.headlineLarge)
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("🟢  تواصل مع المطور", style = MaterialTheme.typography.titleMedium)
+                        Text("🟢  " + stringResource(R.string.dashboard_developer_contact), style = MaterialTheme.typography.titleMedium)
                         Text("01552267978", color = Color(0xFF00E52D),
                             style = MaterialTheme.typography.headlineSmall)
                     }
@@ -1002,7 +1002,7 @@ private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit, compact:
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
             Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFFF2638)))
-            Text("حرية التصفح .. بدون قيود", color = Color.White,
+            Text(stringResource(R.string.dashboard_tagline), color = Color.White,
                 style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
             Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFFF2638)))
         }
