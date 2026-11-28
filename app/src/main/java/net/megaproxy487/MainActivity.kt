@@ -540,11 +540,15 @@ internal fun MainScreen(
             val activeProfile = profiles.firstOrNull { it.id == displayedProfileId } ?: profiles.first()
             val actualProfile = profiles.firstOrNull { it.id == runtimeProfileId }
             val activeProfileError = globalSettings.applyTo(activeProfile.config).profileValidationError()?.let { activity.uiText(it) }
-            val profileColor = Color(ProfileColors.argb[Math.floorMod(activeProfile.colorIndex, ProfileColors.argb.size)])
-            val onProfileColor = profileForeground(profileColor)
+            // Keep the active-profile selector inside the same black/red visual system.
+            val profileColor = Color(0xFF090909)
+            val onProfileColor = Color.White
             Box(Modifier.fillMaxWidth()) {
                 Card(
                     Modifier.fillMaxWidth().clickable { profileMenuExpanded = true },
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 7.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = profileColor,
                         contentColor = onProfileColor,
