@@ -52,12 +52,23 @@ abstract class DeviceTestBase {
     protected fun click(id: Int) {
         // Runtime state can arrive before Compose commits the matching accessibility tree.
         device.waitForIdle()
-        if (!device.wait(Until.hasObject(By.text(text(id))), 10_000)) {
-            device.findObject(UiSelector().scrollable(true)).let {
-                if (it.exists()) UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().text(text(id)))
+        val selector = By.text(text(id))
+        var found = device.wait(Until.hasObject(selector), 1_000)
+        val scrollSelector = UiSelector().scrollable(true)
+        val scrollable = UiScrollable(scrollSelector)
+        if (!found && device.findObject(scrollSelector).exists()) {
+            // Dashboard content is taller than the viewport. A previous metrics lookup
+            // may have moved to the bottom, so search upward before trying downward.
+            for (attempt in 0 until 12) {
+                if (found || !scrollable.scrollBackward()) break
+                found = device.wait(Until.hasObject(selector), 500)
+            }
+            for (attempt in 0 until 12) {
+                if (found || !scrollable.scrollForward()) break
+                found = device.wait(Until.hasObject(selector), 500)
             }
         }
-        appNode(By.text(text(id))).click()
+        appNode(selector).click()
     }
     protected fun io(block: () -> Unit) = runBlocking { withContext(ConfigIoDispatcher) { block() } }
     protected fun saved() {

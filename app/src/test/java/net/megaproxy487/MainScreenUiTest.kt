@@ -35,10 +35,7 @@ class MainScreenUiTest : MainUiTestBase() {
         var opened = false
         content { MainScreen(activity, {}, {}, {}, onOpenSplitTunnel = { opened = true }, readConnectionStats = { null }) }
         waitForText(text(R.string.vpn_apps_all))
-        compose.onNode(
-            hasClickAction() and hasAnyDescendant(hasText(activity.uiText(R.string.vpn_apps))),
-            useUnmergedTree = true,
-        ).performClick()
+        compose.onNodeWithText(activity.uiText(R.string.vpn_apps)).performTouchInput { click() }
         compose.runOnIdle { assertTrue(opened) }
         noCommand()
     }

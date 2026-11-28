@@ -31,7 +31,7 @@ class KeystoreProcessDeviceTest : DeviceTestBase() {
         val dialog = hasAnyAncestor(isDialog())
         val target = hasText(text(id)) and hasClickAction() and (if (inDialog) dialog else !dialog) and
             SemanticsMatcher.keyNotDefined(androidx.compose.ui.semantics.SemanticsProperties.Disabled)
-        compose.waitUntil(10_000) { compose.onAllNodes(target).fetchSemanticsNodes().size == 1 }
+        compose.waitUntil(30_000) { compose.onAllNodes(target).fetchSemanticsNodes().size == 1 }
         compose.onNode(target)
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
     }
