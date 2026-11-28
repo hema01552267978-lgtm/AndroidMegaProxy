@@ -764,8 +764,7 @@ internal fun MainScreen(
             }
             Surface(
                 onClick = onOpenSplitTunnel,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
-                    .semantics { contentDescription = activity.uiText(R.string.vpn_apps) },
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
                 color = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 shape = RoundedCornerShape(12.dp),
