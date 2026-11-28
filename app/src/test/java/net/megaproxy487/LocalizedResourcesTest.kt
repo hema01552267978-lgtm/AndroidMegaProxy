@@ -56,6 +56,7 @@ class LocalizedResourcesTest {
     fun dashboardLabelsHaveArabicTranslations() {
         val arabic = stringsIn(resourceFile("values-ar/strings.xml"))
 
+        assertEquals("سجل التشخيص", arabic["dashboard_diagnostic_log"])
         assertEquals("حالة الاتصال", arabic["dashboard_connection_status"])
         assertEquals("سرعة الاتصال", arabic["dashboard_connection_speed"])
         assertEquals("إعدادات السيرفر", arabic["dashboard_server_settings"])
