@@ -655,42 +655,51 @@ internal fun MainScreen(
                     )
                 }
             }
-            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-            Text("❯❯", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
-            Button(shape = RoundedCornerShape(60.dp),
-                onClick = {
-                    if (alwaysOn) {
-                        scope.launch { systemVpnStatus = withContext(net.megaproxy487.data.ConfigIoDispatcher) { readAlwaysOnVpnStatus(activity) } }
-                    } else if (connection != VpnConnectionState.DISCONNECTED) {
-                        ProxyVpnService.stop(activity)
-                    } else {
-                        error = null
-                        withUnlockedKeys(activeProfile) { continueConnection() }
-                    }
-                },
-                enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                modifier = Modifier.weight(1f).height(132.dp).padding(horizontal = 2.dp),
-                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
-                    containerColor = Color(0xFFD9001B), contentColor = Color.White,
-                    disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
-                ),
-                border = BorderStroke(2.dp, Color(0xFFFF6673)),
-                elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 16.dp, pressedElevation = 3.dp),
+            Row(
+                Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(
-                    "🚀  " + when (connection) {
-                        VpnConnectionState.CONNECTED -> stringResource(R.string.disconnect)
-                        VpnConnectionState.CONNECTING -> stringResource(R.string.disconnect)
-                        VpnConnectionState.DISCONNECTED -> "اتصال الآن"
+                Text("❯❯", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
+                Button(
+                    shape = androidx.compose.foundation.shape.CircleShape,
+                    onClick = {
+                        if (alwaysOn) {
+                            scope.launch { systemVpnStatus = withContext(net.megaproxy487.data.ConfigIoDispatcher) { readAlwaysOnVpnStatus(activity) } }
+                        } else if (connection != VpnConnectionState.DISCONNECTED) {
+                            ProxyVpnService.stop(activity)
+                        } else {
+                            error = null
+                            withUnlockedKeys(activeProfile) { continueConnection() }
+                        }
                     },
-                    style = MaterialTheme.typography.headlineMedium,
-                )
-                Text("اضغط للاتصال الآمن", style = MaterialTheme.typography.bodyMedium, color = Color.White)
+                    enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
+                    modifier = Modifier.size(166.dp),
+                    colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                        containerColor = Color(0xFFD9001B), contentColor = Color.White,
+                        disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
+                    ),
+                    border = BorderStroke(3.dp, Color(0xFFFF6673)),
+                    elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 18.dp, pressedElevation = 3.dp),
+                ) {
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        Text(
+                            "🚀",
+                            style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp),
+                        )
+                        Text(
+                            when (connection) {
+                                VpnConnectionState.CONNECTED, VpnConnectionState.CONNECTING -> stringResource(R.string.disconnect)
+                                VpnConnectionState.DISCONNECTED -> "اتصال الآن"
+                            },
+                            style = MaterialTheme.typography.titleLarge,
+                            textAlign = TextAlign.Center,
+                            maxLines = 2,
+                        )
+                        Text("اتصال آمن", style = MaterialTheme.typography.labelMedium, color = Color.White)
+                    }
                 }
-            }
-            Text("❮❮", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
+                Text("❮❮", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
             }
             val liveSession = VpnRuntimeState.session.value
             val elapsedSeconds = liveSession?.let {
@@ -998,6 +1007,10 @@ private fun NeonActionTile(
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xF2080808)),
         border = BorderStroke(1.5.dp, when (emoji) {
+            "🌐" -> Color(0xFF16BFFF)
+            "🛡️" -> Color(0xFFFFB51B)
+            "⚡" -> Color(0xFFFF7043)
+            "🛠️" -> Color(0xFFB56CFF)
             "📤" -> Color(0xFFD946FF)
             "🧹" -> Color(0xFFFF4055)
             "🔄" -> Color(0xFF16BFFF)
