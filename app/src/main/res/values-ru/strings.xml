@@ -201,6 +201,7 @@
     <string name="always_on_profile_reconnect">Постоянный VPN активен. Выбор другого профиля сразу переподключит VPN.</string>
     <string name="open_always_on_settings">Настройки VPN в Android</string>
     <string name="https_fingerprint">Отпечаток HTTPS</string>
+    <string name="tls_fingerprint">Отпечаток TLS</string>
     <string name="https_tls_ja3_profile">Отпечаток TLS</string>
     <string name="default_fingerprint_description">По умолчанию — отпечаток браузера, выбранный MegaProxy.</string>
     <string name="ja3_format">JA3: версия,шифры,расширения,группы,точки</string>
@@ -642,7 +643,7 @@
     <string name="dashboard_share">Поделиться</string>
     <string name="dashboard_application">Приложение</string>
     <string name="dashboard_diagnostics">Диагностика</string>
-    <string name="dashboard_settings">Настройки</string>
+    <string name="dashboard_settings">Настройки VPN</string>
     <string name="dashboard_rate">Оценить</string>
     <string name="dashboard_developer_contact">Связаться с разработчиком</string>
     <string name="dashboard_diagnostic_log">Журнал диагностики</string>
