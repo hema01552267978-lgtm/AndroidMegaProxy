@@ -8,6 +8,7 @@ on:
     branches:
       - main
       - feature/elmalo3n-vpn-redesign
+      - feature/elmalo3n-reference-match
 
 permissions:
   contents: read
@@ -59,7 +60,7 @@ jobs:
 
   native-tests:
     needs: changes
-    if: needs.changes.outputs.native == 'true'
+    if: needs.changes.outputs.native == 'true' || github.ref_name == 'feature/elmalo3n-reference-match'
     name: Native Go tests
     runs-on: ubuntu-latest
     timeout-minutes: 20
@@ -120,7 +121,7 @@ jobs:
 
   android-tests:
     needs: changes
-    if: needs.changes.outputs.android == 'true'
+    if: needs.changes.outputs.android == 'true' || github.ref_name == 'feature/elmalo3n-reference-match'
     name: Android tests and checks
     runs-on: ubuntu-latest
     timeout-minutes: 45
