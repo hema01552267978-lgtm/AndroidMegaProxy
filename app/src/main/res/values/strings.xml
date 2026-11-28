@@ -202,6 +202,7 @@
     <string name="open_always_on_settings">Open Android VPN settings</string>
     <string name="https_fingerprint">HTTPS fingerprint</string>
     <string name="https_tls_ja3_profile">TLS fingerprint</string>
+    <string name="tls_fingerprint">TLS fingerprint</string>
     <string name="default_fingerprint_description">Default uses a browser fingerprint chosen by MegaProxy.</string>
     <string name="ja3_format">JA3: version,ciphers,extensions,groups,points</string>
     <string name="ssh_fingerprint">SSH fingerprint</string>
