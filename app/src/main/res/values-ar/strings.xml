@@ -225,4 +225,5 @@
     <string name="dashboard_settings">إعدادات</string>
     <string name="dashboard_rate">تقييم</string>
     <string name="dashboard_developer_contact">تواصل مع المطور</string>
+    <string name="dashboard_diagnostic_log">سجل التشخيص</string>
 </resources>
