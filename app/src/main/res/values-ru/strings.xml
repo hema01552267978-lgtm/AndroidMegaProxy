@@ -29,6 +29,8 @@
     <string name="language_description">Язык интерфейса MegaProxy</string>
     <string name="language_english">Английский</string>
     <string name="language_russian">Русский</string>
+    <string name="language_arabic">Арабский</string>
+    <string name="contact_developer">Связаться с разработчиком в WhatsApp</string>
     <string name="support">Поддержка</string>
     <string name="feedback">Обратная связь</string>
     <string name="feedback_description">Отправить отзыв с диагностическим журналом</string>
