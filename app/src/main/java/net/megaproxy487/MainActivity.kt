@@ -720,7 +720,7 @@ internal fun MainScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                maxItemsInEachRow = if (maxWidth < 390.dp) 2 else 4,
+                maxItemsInEachRow = if (maxWidth < 340.dp) 2 else 4,
             ) {
                 NeonActionTile("⚙️", stringResource(R.string.dashboard_settings), " ", Modifier.weight(1f)) { onOpenSettings() }
                 NeonActionTile("⚡", stringResource(R.string.dashboard_payload_settings), " ", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
@@ -1084,8 +1084,10 @@ private fun NeonActionTile(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall,
-                        textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (subtitle.isNotBlank()) {
+                        Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 }
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.White)
             }
@@ -1098,8 +1100,10 @@ private fun NeonActionTile(
                 Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 26.sp))
                 Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, lineHeight = 14.sp),
                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall.copy(fontSize = 9.sp, lineHeight = 10.sp),
-                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (subtitle.isNotBlank()) {
+                    Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall.copy(fontSize = 9.sp, lineHeight = 10.sp),
+                        textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
