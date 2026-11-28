@@ -35,8 +35,8 @@ class MainScreenUiTest : MainUiTestBase() {
         var opened = false
         content { MainScreen(activity, {}, {}, {}, onOpenSplitTunnel = { opened = true }, readConnectionStats = { null }) }
         waitForText(text(R.string.vpn_apps_all))
-        node(R.string.vpn_apps_all).performClick()
-        assertTrue(opened)
+        compose.onNodeWithContentDescription(activity.uiText(R.string.vpn_apps)).performClick()
+        compose.runOnIdle { assertTrue(opened) }
         noCommand()
     }
 
@@ -202,6 +202,7 @@ class MainScreenUiTest : MainUiTestBase() {
         screen()
         node(R.string.connect).performScrollTo().performClick()
         compose.runOnIdle { shadowOf(activity).receiveResult(consent, android.app.Activity.RESULT_CANCELED, null) }
+        waitForText(text(R.string.vpn_permission_denied))
         node(R.string.vpn_permission_denied).assertIsDisplayed()
         node(R.string.always_on_conflict_title).assertDoesNotExist()
         noCommand()
