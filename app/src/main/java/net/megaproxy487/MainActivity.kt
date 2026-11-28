@@ -460,7 +460,7 @@ internal fun MainScreen(
             val profileMenuMaxHeight = maxHeight
             Column(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
-                    .background(Color(0xFF050505)).padding(horizontal = 12.dp, vertical = 10.dp),
+                    .background(Brush.radialGradient(colors = listOf(Color(0xFF351018), Color(0xFF100609), Color(0xFF030303)), radius = 1100f)).padding(horizontal = 12.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
@@ -860,30 +860,44 @@ internal fun MainScreen(
 
 @Composable
 private fun NeonBrandHeader() {
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(5.dp),
+    Card(
+        modifier = Modifier.fillMaxWidth().padding(top = 2.dp),
+        shape = RoundedCornerShape(26.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xB5090508)),
+        border = BorderStroke(1.dp, Color(0x99FF2638)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
     ) {
-        Text("👑", style = MaterialTheme.typography.headlineLarge.copy(fontSize = 34.sp))
-        Text(
-            "✯⃝🇵🇸 ELMALOO3N ✯",
-            color = Color.White,
-            style = MaterialTheme.typography.headlineMedium,
-            textAlign = TextAlign.Center,
-        )
-        Surface(
-            color = Color(0xFF9F0014),
-            shape = RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp),
-            border = BorderStroke(1.dp, Color(0xFFFF5362)),
-        ) {
-            Text("VPN", color = Color.White, style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 28.dp, vertical = 2.dp))
+        Box(Modifier.fillMaxWidth().padding(horizontal = 14.dp, vertical = 13.dp)) {
+            Column(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalAlignment = Alignment.CenterHorizontally,
+                verticalArrangement = Arrangement.spacedBy(3.dp),
+            ) {
+                Text("👑", style = MaterialTheme.typography.headlineLarge.copy(fontSize = 35.sp))
+                Text(
+                    "✹⃝🇵🇸 ELMALOO3N ✯",
+                    color = Color.White,
+                    style = MaterialTheme.typography.headlineMedium.copy(
+                        fontSize = 27.sp, letterSpacing = 1.2.sp,
+                    ),
+                    textAlign = TextAlign.Center,
+                )
+                Surface(
+                    color = Color(0xFFB00020),
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(1.dp, Color(0xFFFF7A86)),
+                    shadowElevation = 7.dp,
+                ) {
+                    Text("V P N", color = Color.White,
+                        style = MaterialTheme.typography.titleMedium.copy(letterSpacing = 5.sp),
+                        modifier = Modifier.padding(horizontal = 27.dp, vertical = 4.dp))
+                }
+                Text("حرية التصفح • بدون قيود", color = Color(0xFFFF6575),
+                    style = MaterialTheme.typography.titleMedium)
+                Text("🌍  اتصال آمن وسريع أينما كنت  🌍", color = Color(0xFFE0D7D9),
+                    style = MaterialTheme.typography.bodySmall)
+            }
         }
-        Text("حرية التصفح .. بدون قيود", color = Color(0xFFFF6673),
-            style = MaterialTheme.typography.titleMedium)
-        Text("🌍  اتصال آمن وسريع أينما كنت  🌍", color = Color(0xFFBDBDBD),
-            style = MaterialTheme.typography.bodySmall)
     }
 }
 
@@ -896,21 +910,28 @@ private fun NeonActionTile(
     onClick: () -> Unit,
 ) {
     Card(
-        modifier = modifier.heightIn(min = 104.dp).clickable(onClick = onClick),
-        shape = RoundedCornerShape(18.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF101010)),
-        border = BorderStroke(1.dp, Color(0xFFE51B32)),
-        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp),
+        modifier = modifier.heightIn(min = 112.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(20.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xE6100A0D)),
+        border = BorderStroke(1.dp, Color(0xFFFF344B)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
     ) {
         Column(
-            Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 12.dp),
+            Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 13.dp),
             horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
+            verticalArrangement = Arrangement.spacedBy(5.dp),
         ) {
-            Text(emoji, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 25.sp))
+            Surface(
+                shape = RoundedCornerShape(15.dp),
+                color = Color(0xFF390D17),
+                border = BorderStroke(1.dp, Color(0x88FF5367)),
+            ) {
+                Text(emoji, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 26.sp),
+                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp))
+            }
             Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall,
                 textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            Text(subtitle, color = Color(0xFFBDBDBD), style = MaterialTheme.typography.bodySmall,
+            Text(subtitle, color = Color(0xFFD1BFC3), style = MaterialTheme.typography.bodySmall,
                 textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
     }
