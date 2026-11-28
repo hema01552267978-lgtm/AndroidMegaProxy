@@ -763,8 +763,7 @@ internal fun MainScreen(
                 }
             }
             Surface(
-                onClick = onOpenSplitTunnel,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onOpenSplitTunnel),
                 color = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 shape = RoundedCornerShape(12.dp),
