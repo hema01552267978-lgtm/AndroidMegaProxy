@@ -780,7 +780,7 @@ internal fun MainScreen(
                         activity.startActivity(Intent.createChooser(sendIntent, "مشاركة ELMALOO3N VPN"))
                     }.onFailure { error = activity.uiText(R.string.no_browser) }
                 }
-                NeonActionTile("📋", stringResource(R.string.dashboard_diagnostics), stringResource(R.string.dashboard_diagnostics), Modifier.weight(1f)) { onOpenDiagnostics() }
+                NeonActionTile("📋", stringResource(R.string.dashboard_diagnostic_log), stringResource(R.string.dashboard_diagnostics), Modifier.weight(1f)) { onOpenDiagnostics() }
                 NeonActionTile("⚙️", stringResource(R.string.dashboard_settings), stringResource(R.string.dashboard_application), Modifier.weight(1f)) { onOpenSettings() }
                 NeonActionTile("⭐", stringResource(R.string.dashboard_rate), stringResource(R.string.dashboard_application), Modifier.weight(1f)) {
                     val marketUri = Uri.parse("market://details?id=${activity.packageName}")
