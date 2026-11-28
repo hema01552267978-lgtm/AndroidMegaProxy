@@ -412,7 +412,7 @@ internal fun MainScreen(
     Scaffold(
         topBar = {
             TopAppBar(
-                title = { ScreenTitle(stringResource(R.string.app_name)) },
+                title = { Text("✹ ELMALOO3N VPN ✹", color = Color.White, style = MaterialTheme.typography.titleLarge) },
                 actions = {
                     Box {
                         IconButton(onClick = { actionsMenuExpanded = true }) {
@@ -458,10 +458,12 @@ internal fun MainScreen(
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             val profileMenuMaxHeight = maxHeight
             Column(
-                Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState()).padding(20.dp),
+                Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
+                    .background(Color(0xFF050505)).padding(horizontal = 12.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
+            NeonBrandHeader()
             SaveStatusBanner()
             val connected = connection == VpnConnectionState.CONNECTED
             val statusLabel = when (connection) {
@@ -475,9 +477,9 @@ internal fun MainScreen(
                     liveRegion = LiveRegionMode.Polite
                     stateDescription = statusLabel
                 },
-                shape = RoundedCornerShape(20.dp),
-                colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surface),
-                border = BorderStroke(1.dp, MaterialTheme.colorScheme.primary.copy(alpha = 0.22f)),
+                shape = RoundedCornerShape(18.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xFF090909)),
+                border = BorderStroke(1.dp, Color(0xFFFF2638)),
             ) {
                 Column(
                     Modifier.fillMaxWidth().padding(16.dp),
@@ -660,7 +662,7 @@ internal fun MainScreen(
                     )
                 }
             }
-            Button(shape = RoundedCornerShape(18.dp),
+            Button(shape = RoundedCornerShape(42.dp),
                 onClick = {
                     if (alwaysOn) {
                         scope.launch { systemVpnStatus = withContext(net.megaproxy487.data.ConfigIoDispatcher) { readAlwaysOnVpnStatus(activity) } }
@@ -672,15 +674,46 @@ internal fun MainScreen(
                     }
                 },
                 enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                modifier = Modifier.fillMaxWidth().height(56.dp),
+                modifier = Modifier.fillMaxWidth().height(88.dp),
+                colors = androidx.compose.material3.ButtonDefaults.buttonColors(
+                    containerColor = Color(0xFFD90018), contentColor = Color.White,
+                    disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
+                ),
+                border = BorderStroke(2.dp, Color(0xFFFF6673)),
+                elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 12.dp, pressedElevation = 3.dp),
             ) {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
                 Text(
-                    when (connection) {
+                    "🚀  " + when (connection) {
                         VpnConnectionState.CONNECTED -> stringResource(R.string.disconnect)
                         VpnConnectionState.CONNECTING -> stringResource(R.string.disconnect)
-                        VpnConnectionState.DISCONNECTED -> stringResource(R.string.connect)
+                        VpnConnectionState.DISCONNECTED -> "اتصال الآن"
                     },
+                    style = MaterialTheme.typography.headlineMedium,
                 )
+                Text("اضغط للاتصال الآمن", style = MaterialTheme.typography.bodyMedium, color = Color.White)
+                }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                NeonActionTile("🌐", "إعدادات السيرفر", "اختر أقرب خادم", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🛡️", "إعدادات SSH", "SSH Payload", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                NeonActionTile("⚡", "إعدادات Payload", "Payload مخصص", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🛠️", "إعدادات متقدمة", "DNS والمزيد", Modifier.weight(1f)) { onOpenSettings() }
+            }
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                NeonActionTile("📤", "مشاركة", "التطبيق", Modifier.weight(1f)) {
+                    runCatching {
+                        activity.startActivity(Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, "ELMALOO3N VPN")
+                        })
+                    }.onFailure { error = activity.uiText(R.string.no_browser) }
+                }
+                NeonActionTile("🧹", "مسح", "البيانات", Modifier.weight(1f)) { onOpenSettings() }
+                NeonActionTile("🔄", "إعادة", "تعيين", Modifier.weight(1f)) { onOpenSettings() }
+                NeonActionTile("⭐", "تقييم", "التطبيق", Modifier.weight(1f)) { onOpenVisibility() }
             }
             if (connected) {
                 FilledTonalButton(shape = RoundedCornerShape(12.dp),
@@ -755,9 +788,13 @@ internal fun MainScreen(
                     }
                 },
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(14.dp),
+                shape = RoundedCornerShape(22.dp),
+                colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
+                    containerColor = Color(0xFF101010), contentColor = Color.White,
+                ),
+                border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
             ) {
-                Text(stringResource(R.string.contact_developer))
+                Text("🟢  تواصل مع المطور  |  01552267978", style = MaterialTheme.typography.titleMedium)
             }
             }
         }
@@ -817,6 +854,65 @@ internal fun MainScreen(
     }
 
 
+}
+
+
+@Composable
+private fun NeonBrandHeader() {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(bottom = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(5.dp),
+    ) {
+        Text("👑", fontSize = 34.sp)
+        Text(
+            "✯⃝🇵🇸 ELMALOO3N ✯",
+            color = Color.White,
+            style = MaterialTheme.typography.headlineMedium,
+            textAlign = TextAlign.Center,
+        )
+        Surface(
+            color = Color(0xFF9F0014),
+            shape = RoundedCornerShape(bottomStart = 18.dp, bottomEnd = 18.dp),
+            border = BorderStroke(1.dp, Color(0xFFFF5362)),
+        ) {
+            Text("VPN", color = Color.White, style = MaterialTheme.typography.titleLarge,
+                modifier = Modifier.padding(horizontal = 28.dp, vertical = 2.dp))
+        }
+        Text("حرية التصفح .. بدون قيود", color = Color(0xFFFF6673),
+            style = MaterialTheme.typography.titleMedium)
+        Text("🌍  اتصال آمن وسريع أينما كنت  🌍", color = Color(0xFFBDBDBD),
+            style = MaterialTheme.typography.bodySmall)
+    }
+}
+
+@Composable
+private fun NeonActionTile(
+    emoji: String,
+    title: String,
+    subtitle: String,
+    modifier: Modifier = Modifier,
+    onClick: () -> Unit,
+) {
+    Card(
+        modifier = modifier.heightIn(min = 104.dp).clickable(onClick = onClick),
+        shape = RoundedCornerShape(18.dp),
+        colors = CardDefaults.cardColors(containerColor = Color(0xFF101010)),
+        border = BorderStroke(1.dp, Color(0xFFE51B32)),
+        elevation = CardDefaults.cardElevation(defaultElevation = 5.dp),
+    ) {
+        Column(
+            Modifier.fillMaxWidth().padding(horizontal = 7.dp, vertical = 12.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(4.dp),
+        ) {
+            Text(emoji, fontSize = 25.sp)
+            Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall,
+                textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, color = Color(0xFFBDBDBD), style = MaterialTheme.typography.bodySmall,
+                textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        }
+    }
 }
 
 
