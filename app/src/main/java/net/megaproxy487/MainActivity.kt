@@ -297,8 +297,7 @@ internal fun MainScreen(
                 scope.launch {
                     val refreshed = withContext(ConfigIoDispatcher) { operationResult {
                         val status = readAlwaysOnVpnStatus(activity)
-                        RefreshedMainConfig(
-                            status = status,
+                        RefreshedMainConfig(                            status = status,
                             profiles = store.sortedProfiles(),
                             activeProfileId = store.activeProfileId(),
                             connectionProfileId = if (status.enabled && !ProxyVpnService.isRunning && !store.isFailoverActive()) store.alwaysOnProfileId() else store.connectionProfileId(),
@@ -422,7 +421,7 @@ internal fun MainScreen(
             val compactLayout = maxWidth < 360.dp
             Column(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
-                    .background(Brush.radialGradient(colors = listOf(Color(0xFF351018), Color(0xFF100609), Color(0xFF030303)), radius = 1100f))
+                    .background(Brush.radialGradient(colors = listOf(Color(0xFF260B10), Color(0xFF0B0507), Color(0xFF020202)), radius = 1100f))
                     .padding(horizontal = if (compactLayout) 12.dp else 18.dp, vertical = 10.dp)
                     .drawWithContent {
                         val glow = Color(0x55FF1830)
@@ -466,7 +465,7 @@ internal fun MainScreen(
                         drawContent()
                     }.padding(horizontal = 12.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                verticalArrangement = Arrangement.spacedBy(if (compactLayout) 9.dp else 11.dp),
             ) {
             NeonBrandHeader(onMenu = onOpenDiagnostics, onSettings = onOpenSettings, compact = maxWidth < 360.dp)
             SaveStatusBanner()
@@ -478,7 +477,7 @@ internal fun MainScreen(
             }
             Row(
                 modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 NeonInfoCard(
@@ -597,8 +596,7 @@ internal fun MainScreen(
                                     text = {
                                         ProfileSelectorLabel(
                                             profile.localizedNameWithFlag(activity),
-                                            profile.config.type,
-                                            MaterialTheme.colorScheme.onSurface,
+                                            profile.config.type,                                            MaterialTheme.colorScheme.onSurface,
                                             modifier = Modifier.fillMaxWidth(),
                                         )
                                     },
@@ -676,7 +674,7 @@ internal fun MainScreen(
                         }
                     },
                     enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                    modifier = Modifier.width(if (compactLayout) 148.dp else 166.dp).height(if (compactLayout) 148.dp else 166.dp),
+                    modifier = Modifier.width(if (compactLayout) 142.dp else 160.dp).height(if (compactLayout) 142.dp else 160.dp),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFD9001B), contentColor = Color.White,
                         disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
@@ -729,7 +727,7 @@ internal fun MainScreen(
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             ) {
                 Row(
-                    Modifier.fillMaxWidth().padding(vertical = if (compactLayout) 10.dp else 13.dp, horizontal = if (compactLayout) 2.dp else 5.dp),
+                    Modifier.fillMaxWidth().padding(vertical = if (compactLayout) 9.dp else 12.dp, horizontal = if (compactLayout) 4.dp else 8.dp),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
                     Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
@@ -764,7 +762,7 @@ internal fun MainScreen(
                     }
                 }
             }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NeonActionTile("🌐", stringResource(R.string.dashboard_server_settings), stringResource(R.string.dashboard_choose_server), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
                 NeonActionTile("🛡️", stringResource(R.string.dashboard_ssh_settings), stringResource(R.string.dashboard_ssh_payload), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
             }
@@ -897,8 +895,7 @@ internal fun MainScreen(
                     Text("🇵🇸", style = MaterialTheme.typography.headlineLarge)
                 }
             }
-            }
-        }
+            }        }
     }
 
     if (showCrashReport) {
@@ -1055,18 +1052,20 @@ private fun NeonActionTile(
     onClick: () -> Unit,
 ) {
     Card(
-        modifier = modifier.heightIn(min = if (horizontal) 112.dp else 122.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
+        modifier = modifier.heightIn(min = if (horizontal) 96.dp else 108.dp).clickable(role = androidx.compose.ui.semantics.Role.Button, onClick = onClick),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xF2080808)),
+        colors = CardDefaults.cardColors(containerColor = when (emoji) { "🌐" -> Color(0xF20A1820); "🛡️" -> Color(0xF21B1609); "⚡" -> Color(0xF21D100B); "🛠️" -> Color(0xF2160F20); "📤" -> Color(0xF21B0D20); "📋" -> Color(0xF210151B); "⚙️" -> Color(0xF2141414); "⭐" -> Color(0xF21B1709); else -> Color(0xF2080808) }),
         border = BorderStroke(1.5.dp, when (emoji) {
-            "🌐" -> Color(0xFF16BFFF)
-            "🛡️" -> Color(0xFFFFB51B)
-            "⚡" -> Color(0xFFFF7043)
-            "🛠️" -> Color(0xFFB56CFF)
-            "📤" -> Color(0xFFD946FF)
+            "🌐" -> Color(0xFF28C7F7)
+            "🛡️" -> Color(0xFFFFC247)
+            "⚡" -> Color(0xFFFF8055)
+            "🛠️" -> Color(0xFFC084FC)
+            "📤" -> Color(0xFFE879F9)
+            "📋" -> Color(0xFF60A5FA)
+            "⚙️" -> Color(0xFFB8C0CC)
             "🧹" -> Color(0xFFFF4055)
-            "🔄" -> Color(0xFF16BFFF)
-            "⭐" -> Color(0xFFFFB51B)
+            "🔄" -> Color(0xFF28C7F7)
+            "⭐" -> Color(0xFFFFC247)
             else -> Color(0xFFFF2638)
         }),
         elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
@@ -1197,8 +1196,7 @@ private fun ConnectionTimingDetails(session: ConnectionSession) {
     val startedAt = formatConnectionStartedAt(session.startedAtMillis, systemFormattingLocale())
     val seconds = duration.seconds
     val elapsed = when {
-        seconds < 60 -> stringResource(R.string.connection_duration_seconds, seconds)
-        seconds < 600 -> stringResource(R.string.connection_duration_minutes_seconds, seconds / 60, seconds % 60)
+        seconds < 60 -> stringResource(R.string.connection_duration_seconds, seconds)        seconds < 600 -> stringResource(R.string.connection_duration_minutes_seconds, seconds / 60, seconds % 60)
         seconds < 3_600 -> stringResource(R.string.connection_duration_minutes, seconds / 60)
         seconds < 86_400 -> stringResource(R.string.connection_duration_hours_minutes, seconds / 3_600, seconds / 60 % 60)
         else -> stringResource(R.string.connection_duration_days_hours, seconds / 86_400, seconds / 3_600 % 24)
