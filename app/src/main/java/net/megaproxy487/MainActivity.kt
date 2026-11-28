@@ -949,8 +949,8 @@ private fun NeonBrandHeader(
                     border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
                     shadowElevation = 8.dp,
                 ) {
-                    Text("☰", color = Color.White, fontSize = 25.sp,
-                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp))
+                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.main_actions), tint = Color.White,
+                        modifier = Modifier.padding(10.dp))
                 }
                 DropdownMenu(
                     expanded = menuExpanded,
