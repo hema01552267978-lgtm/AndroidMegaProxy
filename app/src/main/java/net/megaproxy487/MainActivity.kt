@@ -674,7 +674,7 @@ internal fun MainScreen(
                         }
                     },
                     enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                    modifier = Modifier.size(166.dp),
+                    modifier = Modifier.width(166.dp).height(166.dp),
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFD9001B), contentColor = Color.White,
                         disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
