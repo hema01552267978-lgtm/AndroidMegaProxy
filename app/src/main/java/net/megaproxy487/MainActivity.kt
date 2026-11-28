@@ -465,7 +465,7 @@ internal fun MainScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-            NeonBrandHeader()
+            NeonBrandHeader(onMenu = onOpenDiagnostics, onSettings = onOpenSettings)
             SaveStatusBanner()
             val connected = connection == VpnConnectionState.CONNECTED
             val statusLabel = when (connection) {
@@ -885,12 +885,28 @@ internal fun MainScreen(
 
 
 @Composable
-private fun NeonBrandHeader() {
+private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit) {
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween) {
+            Surface(Modifier.clickable(onClick = onMenu), color = Color(0xFF090909),
+                shape = RoundedCornerShape(50), border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+                shadowElevation = 8.dp) {
+                Text("☰", color = Color.White, fontSize = 25.sp,
+                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp))
+            }
+            Spacer(Modifier.weight(1f))
+            Surface(Modifier.clickable(onClick = onSettings), color = Color(0xFF090909),
+                shape = RoundedCornerShape(50), border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+                shadowElevation = 8.dp) {
+                Text("⚙", color = Color.White, fontSize = 25.sp,
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp))
+            }
+        }
         Text("👑", color = Color(0xFFFFC83D), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 48.sp,
             shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFFB300), blurRadius = 18f)))
         Text(
