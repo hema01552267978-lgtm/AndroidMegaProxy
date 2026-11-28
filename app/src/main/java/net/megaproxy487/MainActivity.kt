@@ -413,54 +413,7 @@ internal fun MainScreen(
     }
 
     Scaffold(
-        topBar = {
-            TopAppBar(
-                title = { Text("✹ ELMALOO3N VPN ✹", color = Color.White, style = MaterialTheme.typography.titleLarge) },
-                colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = Color(0xFF100509),
-                    titleContentColor = Color.White,
-                    actionIconContentColor = Color(0xFFFF5367),
-                ),
-                actions = {
-                    Box {
-                        IconButton(onClick = { actionsMenuExpanded = true }) {
-                            Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.main_actions))
-                        }
-                        DropdownMenu(actionsMenuExpanded, { actionsMenuExpanded = false }) {
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.diagnostics)) },
-                                enabled = connection != VpnConnectionState.CONNECTING,
-                                onClick = { actionsMenuExpanded = false; onOpenDiagnostics() },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.visibility)) },
-                                onClick = { actionsMenuExpanded = false; onOpenVisibility() },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.settings)) },
-                                onClick = { actionsMenuExpanded = false; onOpenSettings() },
-                            )
-                            DropdownMenuItem(
-                                text = { Text(stringResource(R.string.feedback)) },
-                                onClick = {
-                                    actionsMenuExpanded = false
-                                    scope.launch {
-                                        runCatching {
-                                            val intent = withContext(Dispatchers.IO) {
-                                                FeedbackEmail.createIntent(activity, connection, alwaysOn, lockdown)
-                                            }
-                                            activity.startActivity(intent)
-                                        }.onFailure {
-                                            error = activity.uiText(R.string.could_not_open_email)
-                                        }
-                                    }
-                                },
-                            )
-                        }
-                    }
-                },
-            )
-        },
+        topBar = {},
         contentWindowInsets = WindowInsets.safeDrawing,
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
@@ -469,10 +422,44 @@ internal fun MainScreen(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
                     .background(Brush.radialGradient(colors = listOf(Color(0xFF351018), Color(0xFF100609), Color(0xFF030303)), radius = 1100f))
                     .drawWithContent {
-                        val glow = Color(0x22FF3048)
-                        drawCircle(glow, radius = size.minDimension * 0.43f, center = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.27f), style = Stroke(width = 1.dp.toPx()))
-                        drawCircle(glow.copy(alpha = 0.55f), radius = size.minDimension * 0.34f, center = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.27f), style = Stroke(width = 1.dp.toPx()))
-                        drawCircle(glow.copy(alpha = 0.35f), radius = size.minDimension * 0.25f, center = androidx.compose.ui.geometry.Offset(size.width * 0.5f, size.height * 0.27f), style = Stroke(width = 1.dp.toPx()))
+                        val glow = Color(0x55FF1830)
+                        val center = androidx.compose.ui.geometry.Offset(size.width * 0.58f, size.height * 0.19f)
+                        drawCircle(glow.copy(alpha = 0.32f), radius = size.minDimension * 0.48f, center = center)
+                        drawCircle(glow.copy(alpha = 0.42f), radius = size.minDimension * 0.43f, center = center, style = Stroke(width = 2.dp.toPx()))
+                        drawCircle(glow.copy(alpha = 0.30f), radius = size.minDimension * 0.34f, center = center, style = Stroke(width = 1.dp.toPx()))
+                        drawCircle(glow.copy(alpha = 0.22f), radius = size.minDimension * 0.25f, center = center, style = Stroke(width = 1.dp.toPx()))
+                        // Dotted world-map silhouette, intentionally drawn as a subtle
+                        // backdrop so all controls remain real, accessible Compose views.
+                        val map = listOf(
+                            listOf(0.12f to 0.18f, 0.18f to 0.12f, 0.26f to 0.15f, 0.31f to 0.22f, 0.27f to 0.30f, 0.22f to 0.34f, 0.18f to 0.29f, 0.14f to 0.25f),
+                            listOf(0.42f to 0.16f, 0.50f to 0.12f, 0.59f to 0.15f, 0.67f to 0.13f, 0.76f to 0.17f, 0.87f to 0.15f, 0.91f to 0.23f, 0.82f to 0.28f, 0.72f to 0.25f, 0.64f to 0.31f, 0.55f to 0.27f, 0.48f to 0.31f, 0.43f to 0.24f),
+                            listOf(0.55f to 0.33f, 0.61f to 0.36f, 0.64f to 0.44f, 0.60f to 0.52f, 0.56f to 0.47f, 0.53f to 0.39f),
+                            listOf(0.78f to 0.36f, 0.86f to 0.34f, 0.90f to 0.40f, 0.85f to 0.45f, 0.79f to 0.42f)
+                        )
+                        map.forEach { region ->
+                            val minX = region.minOf { it.first }; val maxX = region.maxOf { it.first }
+                            val minY = region.minOf { it.second }; val maxY = region.maxOf { it.second }
+                            for (ix in 0..18) for (iy in 0..12) {
+                                val x = ix / 18f; val y = iy / 12f
+                                val inside = region.indices.any { i ->
+                                    val a = region[i]; val b = region[(i + 1) % region.size]
+                                    (a.second > minY + y * (maxY-minY)) != (b.second > minY + y * (maxY-minY)) &&
+                                        x * (maxX-minX) + minX < (b.first-a.first) * (minY + y*(maxY-minY)-a.second) / ((b.second-a.second).let { if (kotlin.math.abs(it)<0.0001f) 0.0001f else it }) + a.first
+                                }
+                                if (inside) drawCircle(Color(0x99FF243B), 1.15.dp.toPx(),
+                                    androidx.compose.ui.geometry.Offset((minX+x*(maxX-minX))*size.width,(minY+y*(maxY-minY))*size.height))
+                            }
+                        }
+                        // Hooded guardian silhouette on the left, matching the reference mood.
+                        val hoodCenter = androidx.compose.ui.geometry.Offset(size.width * 0.19f, size.height * 0.27f)
+                        drawCircle(Color(0xFF08080A), radius = size.width * 0.145f, center = hoodCenter)
+                        drawCircle(Color(0xFF65101B), radius = size.width * 0.151f, center = hoodCenter, style = Stroke(width = 2.dp.toPx()))
+                        drawOval(Color(0xFF09090B), topLeft = androidx.compose.ui.geometry.Offset(size.width * 0.015f, size.height * 0.29f),
+                            size = androidx.compose.ui.geometry.Size(size.width * 0.37f, size.height * 0.18f))
+                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.15f,size.height*.27f),
+                            androidx.compose.ui.geometry.Offset(size.width*.19f,size.height*.275f), 3.dp.toPx())
+                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.22f,size.height*.275f),
+                            androidx.compose.ui.geometry.Offset(size.width*.26f,size.height*.27f), 3.dp.toPx())
                         drawContent()
                     }.padding(horizontal = 12.dp, vertical = 10.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -904,9 +891,10 @@ private fun NeonBrandHeader() {
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(2.dp),
     ) {
-        Text("👑", color = Color(0xFFFFC83D), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 43.sp))
+        Text("👑", color = Color(0xFFFFC83D), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 48.sp,
+            shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFFB300), blurRadius = 18f)))
         Text(
-            "✦⃝🇵🇸⃝ ELMALoo3n ✦",
+            "✧⃝🇵🇸⃝ ELMALoo3n ✧",
             color = Color.White,
             style = MaterialTheme.typography.headlineMedium.copy(
                 fontSize = 29.sp, letterSpacing = 0.2.sp,
@@ -975,7 +963,13 @@ private fun NeonActionTile(
         modifier = modifier.heightIn(min = if (horizontal) 112.dp else 122.dp).clickable(onClick = onClick),
         shape = RoundedCornerShape(20.dp),
         colors = CardDefaults.cardColors(containerColor = Color(0xF2080808)),
-        border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+        border = BorderStroke(1.5.dp, when (emoji) {
+            "📤" -> Color(0xFFD946FF)
+            "🧹" -> Color(0xFFFF4055)
+            "🔄" -> Color(0xFF16BFFF)
+            "⭐" -> Color(0xFFFFB51B)
+            else -> Color(0xFFFF2638)
+        }),
         elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
     ) {
         if (horizontal) {
