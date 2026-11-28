@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">ELMALOO3N VPN</string>
+    <string name="privacy_policy">سياسة الخصوصية</string>
+    <string name="settings">الإعدادات</string>
+    <string name="connection">الاتصال</string>
+    <string name="profiles">السيرفرات</string>
+    <string name="profiles_description">إدارة خوادم البروكسي وبيانات الدخول</string>
+    <string name="diagnostics">الفحص والتشخيص</string>
+    <string name="visibility">حالة ظهور VPN</string>
+    <string name="feedback">إرسال ملاحظات</string>
+    <string name="support">الدعم</string>
+    <string name="appearance_and_language">المظهر واللغة</string>
+    <string name="language">لغة التطبيق</string>
+    <string name="language_description">اللغة المستخدمة في واجهة التطبيق</string>
+    <string name="language_english">الإنجليزية</string>
+    <string name="language_russian">الروسية</string>
+    <string name="language_arabic">العربية</string>
+    <string name="connect">اتصال</string>
+    <string name="disconnect">قطع الاتصال</string>
+    <string name="connecting">جاري الاتصال…</string>
+    <string name="profile">السيرفر الحالي</string>
+    <string name="select_profile">اختيار السيرفر</string>
+    <string name="vpn_apps">التطبيقات التي تمر عبر VPN</string>
+    <string name="vpn_apps_all">كل التطبيقات</string>
+    <string name="vpn_apps_selected">المحدد: %1$d</string>
+    <string name="status_connected">متصل</string>
+    <string name="status_connecting">جاري الاتصال</string>
+    <string name="status_disconnected">غير متصل</string>
+    <string name="status_connecting_progress">جاري إنشاء الاتصال…</string>
+    <string name="always_on_badge">VPN يعمل دائماً</string>
+    <string name="always_on_lockdown">وضع الحماية الدائمة مفعّل</string>
+    <string name="reconnect">إعادة الاتصال</string>
+    <string name="main_actions">المزيد من الخيارات</string>
+    <string name="contact_developer">تواصل مع المطور عبر واتساب</string>
+    <string name="version_and_commit">الإصدار %1$s · %2$s</string>
+    <string name="update_github">GitHub</string>
+    <string name="no_browser">لا يوجد تطبيق متاح لفتح الرابط.</string>
+    <string name="loading_configuration">جاري تحميل الإعدادات…</string>
+    <string name="configure">إعداد</string>
+    <string name="always_on_profile_help">يتم التحكم في هذا الاتصال من إعدادات VPN الدائمة في أندرويد.</string>
+    <string name="language_arabic">العربية</string>
+</resources>
