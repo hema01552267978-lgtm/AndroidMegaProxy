@@ -773,7 +773,23 @@ internal fun MainScreen(
                 }
                 NeonActionTile("🧹", "مسح", "البيانات", Modifier.weight(1f)) { onOpenSettings() }
                 NeonActionTile("🔄", "إعادة", "تعيين", Modifier.weight(1f)) { onOpenSettings() }
-                NeonActionTile("⭐", "تقييم", "التطبيق", Modifier.weight(1f)) { onOpenVisibility() }
+                NeonActionTile("⭐", "تقييم", "التطبيق", Modifier.weight(1f)) {
+                    val marketUri = Uri.parse("market://details?id=${activity.packageName}")
+                    val webUri = Uri.parse("https://play.google.com/store/apps/details?id=${activity.packageName}")
+                    try {
+                        activity.startActivity(Intent(Intent.ACTION_VIEW, marketUri))
+                    } catch (_: ActivityNotFoundException) {
+                        try {
+                            activity.startActivity(Intent(Intent.ACTION_VIEW, webUri))
+                        } catch (_: ActivityNotFoundException) {
+                            error = activity.uiText(R.string.no_browser)
+                        } catch (_: SecurityException) {
+                            error = activity.uiText(R.string.no_browser)
+                        }
+                    } catch (_: SecurityException) {
+                        error = activity.uiText(R.string.no_browser)
+                    }
+                }
             }
             if (connected) {
                 FilledTonalButton(shape = RoundedCornerShape(12.dp),
@@ -952,13 +968,15 @@ private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit) {
         Text("👑", color = Color(0xFFFFC83D), style = MaterialTheme.typography.headlineLarge.copy(fontSize = 48.sp,
             shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFFB300), blurRadius = 18f)))
         Text(
-            "✧⃝🇵🇸⃝ ELMALoo3n ✧",
+            "✹⃝🇵🇸⃝ ELMALOO3N ✯",
             color = Color.White,
             style = MaterialTheme.typography.headlineMedium.copy(
-                fontSize = 29.sp, letterSpacing = 0.2.sp,
-                shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFF2638), blurRadius = 14f),
+                fontSize = 29.sp, letterSpacing = 0.6.sp,
+                shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFF2638), blurRadius = 18f),
             ),
             textAlign = TextAlign.Center,
+            maxLines = 1,
+            softWrap = false,
         )
         Surface(
             color = Color(0xFFB90020),
@@ -967,7 +985,10 @@ private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit) {
             shadowElevation = 10.dp,
         ) {
             Text("V P N", color = Color.White,
-                style = MaterialTheme.typography.titleLarge.copy(letterSpacing = 5.sp),
+                style = MaterialTheme.typography.titleLarge.copy(
+                    letterSpacing = 6.sp,
+                    shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFFA0AA), blurRadius = 8f),
+                ),
                 modifier = Modifier.padding(horizontal = 35.dp, vertical = 2.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
