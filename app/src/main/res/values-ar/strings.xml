@@ -202,4 +202,27 @@
     <string name="show_password">إظهار كلمة المرور</string>
     <string name="hide_password">إخفاء كلمة المرور</string>
 
+    <string name="dashboard_connection_status">حالة الاتصال</string>
+    <string name="dashboard_connection_speed">سرعة الاتصال</string>
+    <string name="dashboard_tagline">حرية التصفح .. بدون قيود</string>
+    <string name="dashboard_server_settings">إعدادات السيرفر</string>
+    <string name="dashboard_choose_server">اختر أقرب خادم</string>
+    <string name="dashboard_ssh_settings">إعدادات SSH</string>
+    <string name="dashboard_ssh_payload">SSH Payload</string>
+    <string name="dashboard_payload_settings">إعدادات Payload</string>
+    <string name="dashboard_custom_payload">Payload مخصص</string>
+    <string name="dashboard_advanced_settings">إعدادات متقدمة</string>
+    <string name="dashboard_dns_more">DNS والمزيد</string>
+    <string name="dashboard_used_data">البيانات المستخدمة</string>
+    <string name="dashboard_session_duration">مدة الجلسة</string>
+    <string name="dashboard_current_server">الخادم الحالي</string>
+    <string name="dashboard_not_connected">غير متصل</string>
+    <string name="dashboard_connect_now">اتصال الآن</string>
+    <string name="dashboard_secure_connection">اتصال آمن</string>
+    <string name="dashboard_share">مشاركة</string>
+    <string name="dashboard_application">التطبيق</string>
+    <string name="dashboard_diagnostics">التشخيص</string>
+    <string name="dashboard_settings">إعدادات</string>
+    <string name="dashboard_rate">تقييم</string>
+    <string name="dashboard_developer_contact">تواصل مع المطور</string>
 </resources>
