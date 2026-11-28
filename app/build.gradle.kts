@@ -193,7 +193,7 @@ val prepareElmalo3nBackground = tasks.register<Copy>("prepareElmalo3nBackground"
 
 android.sourceSets.getByName("main").res.apply {
     srcDir(elmalo3nGeneratedResources)
-    exclude("drawable-xxhdpi/حارس القدس تحت الراية الفلسطينية.png")
+    exclude("**/حارس القدس تحت الراية الفلسطينية.png")
 }
 tasks.named("preBuild").configure {
     dependsOn(prepareElmalo3nBackground)
