@@ -627,6 +627,9 @@ internal fun MainScreen(
                 }
                 Text("❮❮", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
             }
+            error?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
+            }
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
@@ -761,7 +764,8 @@ internal fun MainScreen(
             }
             Surface(
                 onClick = onOpenSplitTunnel,
-                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                    .semantics { contentDescription = activity.uiText(R.string.vpn_apps) },
                 color = Color.Transparent,
                 contentColor = MaterialTheme.colorScheme.onSurface,
                 shape = RoundedCornerShape(12.dp),
@@ -810,9 +814,6 @@ internal fun MainScreen(
                         }
                     }
                 }
-            }
-            error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp))
             }
             if (alwaysOn) {
                 Text(
