@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.outlined.AltRoute
@@ -93,6 +94,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import net.megaproxy487.uiStringResource as stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.LiveRegionMode
@@ -417,7 +419,8 @@ internal fun MainScreen(
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             val profileMenuMaxHeight = maxHeight
-            val compactLayout = maxWidth < 360.dp
+            val screenWidth = maxWidth
+            val compactLayout = screenWidth < 360.dp
             Column(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
                     .background(Brush.radialGradient(colors = listOf(Color(0xFF260B10), Color(0xFF0B0507), Color(0xFF020202)), radius = 1100f))
@@ -500,7 +503,7 @@ internal fun MainScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (compactLayout) 7.dp else 9.dp),
             ) {
-            NeonBrandHeader(onMenu = onOpenDiagnostics, onSettings = onOpenSettings, compact = maxWidth < 360.dp)
+            NeonBrandHeader(onMenu = onOpenDiagnostics, onSettings = onOpenSettings, compact = screenWidth < 360.dp)
             SaveStatusBanner()
             val connected = connection == VpnConnectionState.CONNECTED
             val statusLabel = when (connection) {
@@ -587,7 +590,7 @@ internal fun MainScreen(
                         }
                     },
                     enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                    modifier = Modifier.width((maxWidth * 0.56f).coerceIn(190.dp, 220.dp)).height((maxWidth * 0.56f).coerceIn(190.dp, 220.dp))
+                    modifier = Modifier.width((screenWidth * 0.56f).coerceIn(190.dp, 220.dp)).height((screenWidth * 0.56f).coerceIn(190.dp, 220.dp))
                         .drawWithContent {
                             drawContent()
                             drawCircle(Color(0x66FF2638), radius = size.minDimension * 0.47f, style = Stroke(width = 3.dp.toPx()))
@@ -720,7 +723,7 @@ internal fun MainScreen(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                maxItemsInEachRow = if (maxWidth < 340.dp) 2 else 4,
+                maxItemsInEachRow = if (screenWidth < 340.dp) 2 else 4,
             ) {
                 NeonActionTile("⚙️", stringResource(R.string.dashboard_settings), " ", Modifier.weight(1f)) { onOpenSettings() }
                 NeonActionTile("⚡", stringResource(R.string.dashboard_payload_settings), " ", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
@@ -1205,11 +1208,14 @@ private fun ConnectionTimingDetails(session: ConnectionSession) {
     val startedAt = formatConnectionStartedAt(session.startedAtMillis, systemFormattingLocale())
     val seconds = duration.seconds
     val elapsed = when {
-        seconds < 60 -> stringResource(R.string.connection_duration_seconds, seconds)        seconds < 600 -> stringResource(R.string.connection_duration_minutes_seconds, seconds / 60, seconds % 60)
-        seconds < 3_600 -> stringResource(R.string.connection_duration_minutes, seconds / 60)        seconds < 86_400 -> stringResource(R.string.connection_duration_hours_minutes, seconds / 3_600, seconds / 60 % 60)
+        seconds < 60 -> stringResource(R.string.connection_duration_seconds, seconds)
+        seconds < 600 -> stringResource(R.string.connection_duration_minutes_seconds, seconds / 60, seconds % 60)
+        seconds < 3_600 -> stringResource(R.string.connection_duration_minutes, seconds / 60)
+        seconds < 86_400 -> stringResource(R.string.connection_duration_hours_minutes, seconds / 3_600, seconds / 60 % 60)
         else -> stringResource(R.string.connection_duration_days_hours, seconds / 86_400, seconds / 3_600 % 24)
     }
-    Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {        Text(
+    Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
+        Text(
             stringResource(R.string.connection_started_at, startedAt),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
