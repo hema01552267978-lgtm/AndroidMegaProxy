@@ -197,10 +197,10 @@ internal fun SettingsHomeScreen(activity: Activity, onBack: () -> Unit, onNaviga
             text = {
                 Column(Modifier.verticalScroll(rememberScrollState())) {
                     AppLanguage.entries.forEach { language ->
-                        val label = if (language == AppLanguage.RUSSIAN) {
-                            stringResource(R.string.language_russian)
-                        } else {
-                            stringResource(R.string.language_english)
+                        val label = when (language) {
+                            AppLanguage.RUSSIAN -> stringResource(R.string.language_russian)
+                            AppLanguage.ARABIC -> stringResource(R.string.language_arabic)
+                            AppLanguage.ENGLISH -> stringResource(R.string.language_english)
                         }
                         Row(
                             Modifier.fillMaxWidth().heightIn(min = 56.dp).toggleable(
