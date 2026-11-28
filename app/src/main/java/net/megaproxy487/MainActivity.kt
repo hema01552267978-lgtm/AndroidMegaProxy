@@ -907,7 +907,7 @@ private fun NeonActionTile(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
-            Text(emoji, fontSize = 25.sp)
+            Text(emoji, style = MaterialTheme.typography.headlineMedium.copy(fontSize = 25.sp))
             Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall,
                 textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(subtitle, color = Color(0xFFBDBDBD), style = MaterialTheme.typography.bodySmall,
