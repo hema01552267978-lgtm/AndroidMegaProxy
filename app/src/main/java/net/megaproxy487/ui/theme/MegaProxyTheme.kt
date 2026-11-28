@@ -1,27 +1,33 @@
 package net.megaproxy487.ui.theme
 
-import android.os.Build
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.platform.LocalContext
+
+private val Elmalo3nColors = darkColorScheme(
+    primary = androidx.compose.ui.graphics.Color(0xFFFF3B4F),
+    onPrimary = androidx.compose.ui.graphics.Color(0xFFFFFFFF),
+    primaryContainer = androidx.compose.ui.graphics.Color(0xFF681B29),
+    onPrimaryContainer = androidx.compose.ui.graphics.Color(0xFFFFDADF),
+    secondary = androidx.compose.ui.graphics.Color(0xFFE6A0A8),
+    onSecondary = androidx.compose.ui.graphics.Color(0xFF3D1018),
+    tertiary = androidx.compose.ui.graphics.Color(0xFFFFB86B),
+    onTertiary = androidx.compose.ui.graphics.Color(0xFF321900),
+    background = androidx.compose.ui.graphics.Color(0xFF08090D),
+    onBackground = androidx.compose.ui.graphics.Color(0xFFF4F1F2),
+    surface = androidx.compose.ui.graphics.Color(0xFF111319),
+    onSurface = androidx.compose.ui.graphics.Color(0xFFF4F1F2),
+    surfaceVariant = androidx.compose.ui.graphics.Color(0xFF20232B),
+    onSurfaceVariant = androidx.compose.ui.graphics.Color(0xFFB8BAC4),
+    outline = androidx.compose.ui.graphics.Color(0xFF494B55),
+    error = androidx.compose.ui.graphics.Color(0xFFFF6B6B),
+)
 
 @Composable
 fun MegaProxyTheme(
-    darkTheme: Boolean = isSystemInDarkTheme(),
-    dynamicColor: Boolean = true,
+    darkTheme: Boolean = true,
+    dynamicColor: Boolean = false,
     content: @Composable () -> Unit,
 ) {
-    val context = LocalContext.current
-    val colorScheme = when {
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && darkTheme -> dynamicDarkColorScheme(context)
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> dynamicLightColorScheme(context)
-        darkTheme -> darkColorScheme()
-        else -> lightColorScheme()
-    }
-    MaterialTheme(colorScheme = colorScheme, content = content)
+    MaterialTheme(colorScheme = Elmalo3nColors, content = content)
 }

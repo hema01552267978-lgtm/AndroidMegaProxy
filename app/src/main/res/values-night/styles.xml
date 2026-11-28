@@ -1,8 +1,10 @@
 <resources>
     <style name="Theme.MegaProxy" parent="android:style/Theme.Material.NoActionBar">
         <item name="android:fontFamily">sans</item>
-        <item name="android:navigationBarColor">#121318</item>
-        <item name="android:statusBarColor">#121318</item>
+        <item name="android:colorAccent">#FF3B4F</item>
+        <item name="android:navigationBarColor">#08090D</item>
+        <item name="android:statusBarColor">#08090D</item>
         <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowLightNavigationBar">false</item>
     </style>
 </resources>

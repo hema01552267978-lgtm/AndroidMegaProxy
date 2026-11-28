@@ -11,6 +11,7 @@ import java.util.Locale
 enum class AppLanguage(val tag: String) {
     ENGLISH("en"),
     RUSSIAN("ru"),
+    ARABIC("ar"),
 }
 
 object AppLanguageManager {
@@ -21,11 +22,8 @@ object AppLanguageManager {
         val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
         val stored = preferences.getString(KEY_LANGUAGE, null)
         if (stored != null) return AppLanguage.entries.firstOrNull { it.tag == stored } ?: AppLanguage.ENGLISH
-        val initial = if (Locale.getDefault().language == AppLanguage.RUSSIAN.tag) {
-            AppLanguage.RUSSIAN
-        } else {
-            AppLanguage.ENGLISH
-        }
+        val initial = AppLanguage.entries.firstOrNull { it.tag == Locale.getDefault().language }
+            ?: AppLanguage.ENGLISH
         preferences.edit().putString(KEY_LANGUAGE, initial.tag).apply()
         return initial
     }

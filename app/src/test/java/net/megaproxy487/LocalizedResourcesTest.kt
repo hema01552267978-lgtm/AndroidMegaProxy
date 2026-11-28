@@ -38,6 +38,46 @@ class LocalizedResourcesTest {
         }
     }
 
+
+    @Test
+    fun arabicTranslationsPreserveFormatArguments() {
+        val english = stringsIn(resourceFile("values/strings.xml"))
+        val arabic = stringsIn(resourceFile("values-ar/strings.xml"))
+        val placeholder = Regex("%[0-9]+\\$[a-zA-Z]")
+        arabic.forEach { (key, text) ->
+            assertTrue("Unknown Arabic resource: $key", key in english)
+            assertEquals(key,
+                placeholder.findAll(english.getValue(key)).map { it.value }.sorted().toList(),
+                placeholder.findAll(text).map { it.value }.sorted().toList())
+        }
+    }
+
+    @Test
+    fun dashboardLabelsHaveArabicTranslations() {
+        val arabic = stringsIn(resourceFile("values-ar/strings.xml"))
+
+        assertEquals("سجل التشخيص", arabic["dashboard_diagnostic_log"])
+        assertEquals("حالة الاتصال", arabic["dashboard_connection_status"])
+        assertEquals("سرعة الاتصال", arabic["dashboard_connection_speed"])
+        assertEquals("إعدادات السيرفر", arabic["dashboard_server_settings"])
+        assertEquals("إعدادات SSH", arabic["dashboard_ssh_settings"])
+        assertEquals("إعدادات Payload", arabic["dashboard_payload_settings"])
+        assertEquals("البيانات المستخدمة", arabic["dashboard_used_data"])
+        assertEquals("مدة الجلسة", arabic["dashboard_session_duration"])
+        assertEquals("تواصل مع المطور", arabic["dashboard_developer_contact"])
+    }
+
+    @Test
+    fun arabicResourcesHaveNoDuplicateStringNames() {
+        val file = resourceFile("values-ar/strings.xml")
+        val document = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file)
+        val nodes = document.getElementsByTagName("string")
+        val names = (0 until nodes.length).map { index ->
+            nodes.item(index).attributes.getNamedItem("name").nodeValue
+        }
+        assertEquals("Duplicate Arabic string resources", names.size, names.toSet().size)
+    }
+
     private fun resourceFile(relativePath: String): File =
         sequenceOf(File("src/main/res", relativePath), File("app/src/main/res", relativePath))
             .firstOrNull(File::isFile)

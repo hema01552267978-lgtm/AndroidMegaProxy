@@ -29,6 +29,8 @@
     <string name="language_description">Язык интерфейса MegaProxy</string>
     <string name="language_english">Английский</string>
     <string name="language_russian">Русский</string>
+    <string name="language_arabic">Арабский</string>
+    <string name="contact_developer">Связаться с разработчиком в WhatsApp</string>
     <string name="support">Поддержка</string>
     <string name="feedback">Обратная связь</string>
     <string name="feedback_description">Отправить отзыв с диагностическим журналом</string>
@@ -619,4 +621,28 @@
     <string name="auth_probe_host_help">Для диагностики HTTPS по TCP. Укажите настроенный на сервере knock-хост, чтобы выявлять скрытые отказы авторизации. Если он неизвестен, оставьте поле пустым.</string>
     <string name="validation_auth_probe_host">Укажите имя хоста без URL, пути и порта.</string>
     <string name="document_picker_unavailable">Системный диалог выбора файла недоступен.</string>
+    <string name="dashboard_connection_status">Состояние подключения</string>
+    <string name="dashboard_connection_speed">Скорость подключения</string>
+    <string name="dashboard_tagline">Свободный просмотр · Без ограничений</string>
+    <string name="dashboard_server_settings">Настройки сервера</string>
+    <string name="dashboard_choose_server">Выберите сервер</string>
+    <string name="dashboard_ssh_settings">Настройки SSH</string>
+    <string name="dashboard_ssh_payload">SSH Payload</string>
+    <string name="dashboard_payload_settings">Настройки Payload</string>
+    <string name="dashboard_custom_payload">Пользовательский Payload</string>
+    <string name="dashboard_advanced_settings">Дополнительные настройки</string>
+    <string name="dashboard_dns_more">DNS и другое</string>
+    <string name="dashboard_used_data">Использовано данных</string>
+    <string name="dashboard_session_duration">Длительность сеанса</string>
+    <string name="dashboard_current_server">Текущий сервер</string>
+    <string name="dashboard_not_connected">Не подключено</string>
+    <string name="dashboard_connect_now">Подключиться</string>
+    <string name="dashboard_secure_connection">Защищённое соединение</string>
+    <string name="dashboard_share">Поделиться</string>
+    <string name="dashboard_application">Приложение</string>
+    <string name="dashboard_diagnostics">Диагностика</string>
+    <string name="dashboard_settings">Настройки</string>
+    <string name="dashboard_rate">Оценить</string>
+    <string name="dashboard_developer_contact">Связаться с разработчиком</string>
+    <string name="dashboard_diagnostic_log">Журнал диагностики</string>
 </resources>
