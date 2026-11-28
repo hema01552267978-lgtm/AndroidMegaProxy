@@ -50,14 +50,34 @@ abstract class DeviceTestBase {
         return result
     }
     protected fun click(id: Int) {
-        // Runtime state can arrive before Compose commits the matching accessibility tree.
+        // Compose may replace accessibility nodes while connection state and metrics update.
         device.waitForIdle()
-        if (!device.wait(Until.hasObject(By.text(text(id))), 10_000)) {
-            device.findObject(UiSelector().scrollable(true)).let {
-                if (it.exists()) UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().text(text(id)))
+        val selector = By.text(text(id))
+        var found = device.wait(Until.hasObject(selector), 1_000)
+        val scrollSelector = UiSelector().scrollable(true)
+        if (!found && device.findObject(scrollSelector).exists()) {
+            val scrollable = UiScrollable(scrollSelector)
+            // Search the complete dashboard; the redesign places controls below the fold.
+            for (attempt in 0 until 40) {
+                if (found || !scrollable.scrollBackward()) break
+                device.waitForIdle()
+                found = device.wait(Until.hasObject(selector), 500)
+            }
+            for (attempt in 0 until 40) {
+                if (found || !scrollable.scrollForward()) break
+                device.waitForIdle()
+                found = device.wait(Until.hasObject(selector), 500)
             }
         }
-        appNode(By.text(text(id))).click()
+        // Reacquire after scrolling rather than clicking a stale UiObject2.
+        device.waitForIdle()
+        val target = appNode(selector)
+        try {
+            target.click()
+        } catch (_: androidx.test.uiautomator.StaleObjectException) {
+            device.waitForIdle()
+            appNode(selector).click()
+        }
     }
     protected fun io(block: () -> Unit) = runBlocking { withContext(ConfigIoDispatcher) { block() } }
     protected fun saved() {

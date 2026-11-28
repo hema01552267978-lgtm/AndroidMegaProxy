@@ -37,6 +37,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.outlined.AltRoute
@@ -93,11 +94,13 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
+import androidx.compose.ui.graphics.nativeCanvas
 import net.megaproxy487.uiStringResource as stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -369,16 +372,20 @@ internal fun MainScreen(
             }
         }
     }
-    val vpnPermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+    val vpnPermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
         scope.launch {
             val status = withContext(net.megaproxy487.data.ConfigIoDispatcher) { readAlwaysOnVpnStatus(activity) }
             systemVpnStatus = status
-            if (VpnService.prepare(activity) == null) {
+            if (result.resultCode != Activity.RESULT_OK) {
+                error = activity.uiText(R.string.vpn_permission_denied)
+            } else if (VpnService.prepare(activity) == null) {
                 if (!status.enabled) ProxyVpnService.start(activity) else error = null
             } else if (status.hasOtherProvider) {
                 error = null
                 showAlwaysOnConflict = true
-            } else error = activity.uiText(R.string.vpn_permission_denied)
+            } else {
+                error = activity.uiText(R.string.vpn_permission_denied)
+            }
         }
     }
     val requestVpnAccess = {
@@ -417,7 +424,8 @@ internal fun MainScreen(
     ) { padding ->
         BoxWithConstraints(Modifier.fillMaxSize().padding(padding), contentAlignment = Alignment.TopCenter) {
             val profileMenuMaxHeight = maxHeight
-            val compactLayout = maxWidth < 360.dp
+            val screenWidth = maxWidth
+            val compactLayout = screenWidth < 360.dp
             Column(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
                     .background(Brush.radialGradient(colors = listOf(Color(0xFF260B10), Color(0xFF0B0507), Color(0xFF020202)), radius = 1100f))
@@ -451,48 +459,48 @@ internal fun MainScreen(
                                     androidx.compose.ui.geometry.Offset((minX+x*(maxX-minX))*size.width,(minY+y*(maxY-minY))*size.height))
                             }
                         }
-                        // Stylized hooded hacker: cloak silhouette, hood rim and glowing red visor.
-                        val hoodCenter = androidx.compose.ui.geometry.Offset(size.width * 0.20f, size.height * 0.255f)
+                        // Centered hooded hacker silhouette, matching the approved reference.
+                        val hoodCenter = androidx.compose.ui.geometry.Offset(size.width * 0.50f, size.height * 0.285f)
                         val cloak = androidx.compose.ui.graphics.Path().apply {
-                            moveTo(size.width * 0.015f, size.height * 0.49f)
-                            quadraticTo(size.width * 0.035f, size.height * 0.34f, size.width * 0.105f, size.height * 0.315f)
-                            quadraticTo(size.width * 0.20f, size.height * 0.275f, size.width * 0.295f, size.height * 0.315f)
-                            quadraticTo(size.width * 0.365f, size.height * 0.35f, size.width * 0.39f, size.height * 0.49f)
+                            moveTo(size.width * 0.12f, size.height * 0.64f)
+                            quadraticTo(size.width * 0.16f, size.height * 0.43f, size.width * 0.31f, size.height * 0.405f)
+                            quadraticTo(size.width * 0.50f, size.height * 0.355f, size.width * 0.69f, size.height * 0.405f)
+                            quadraticTo(size.width * 0.84f, size.height * 0.43f, size.width * 0.88f, size.height * 0.64f)
                             close()
                         }
                         drawPath(cloak, Color(0xFF050507))
-                        drawPath(cloak, Color(0xFF65101B).copy(alpha = 0.72f), style = Stroke(width = 2.2.dp.toPx()))
-                        drawCircle(Color(0xFF070709), radius = size.width * 0.145f, center = hoodCenter)
-                        drawCircle(Color(0xFF8D1425).copy(alpha = 0.82f), radius = size.width * 0.151f, center = hoodCenter, style = Stroke(width = 2.4.dp.toPx()))
-                        drawCircle(Color(0xFFFF2638).copy(alpha = 0.22f), radius = size.width * 0.162f, center = hoodCenter, style = Stroke(width = 5.dp.toPx()))
+                        drawPath(cloak, Color(0xFF65101B).copy(alpha = 0.82f), style = Stroke(width = 3.dp.toPx()))
+                        drawCircle(Color(0xFF070709), radius = size.width * 0.195f, center = hoodCenter)
+                        drawCircle(Color(0xFF8D1425).copy(alpha = 0.92f), radius = size.width * 0.202f, center = hoodCenter, style = Stroke(width = 3.dp.toPx()))
+                        drawCircle(Color(0xFFFF2638).copy(alpha = 0.28f), radius = size.width * 0.215f, center = hoodCenter, style = Stroke(width = 7.dp.toPx()))
                         val face = androidx.compose.ui.graphics.Path().apply {
-                            moveTo(size.width * 0.115f, size.height * 0.245f)
-                            quadraticTo(size.width * 0.20f, size.height * 0.17f, size.width * 0.285f, size.height * 0.245f)
-                            lineTo(size.width * 0.265f, size.height * 0.335f)
-                            quadraticTo(size.width * 0.20f, size.height * 0.385f, size.width * 0.135f, size.height * 0.335f)
+                            moveTo(size.width * 0.365f, size.height * 0.265f)
+                            quadraticTo(size.width * 0.50f, size.height * 0.17f, size.width * 0.635f, size.height * 0.265f)
+                            lineTo(size.width * 0.605f, size.height * 0.405f)
+                            quadraticTo(size.width * 0.50f, size.height * 0.465f, size.width * 0.395f, size.height * 0.405f)
                             close()
                         }
                         drawPath(face, Color(0xFF111115))
-                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.145f,size.height*.267f),
-                            androidx.compose.ui.geometry.Offset(size.width*.188f,size.height*.278f), 3.2.dp.toPx())
-                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.212f,size.height*.278f),
-                            androidx.compose.ui.geometry.Offset(size.width*.255f,size.height*.267f), 3.2.dp.toPx())
-                        drawLine(Color(0xFFFF6673).copy(alpha = 0.8f), androidx.compose.ui.geometry.Offset(size.width*.16f,size.height*.302f),
-                            androidx.compose.ui.geometry.Offset(size.width*.24f,size.height*.302f), 1.dp.toPx())
+                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.405f,size.height*.315f),
+                            androidx.compose.ui.geometry.Offset(size.width*.475f,size.height*.33f), 4.dp.toPx())
+                        drawLine(Color(0xFFFF2638), androidx.compose.ui.geometry.Offset(size.width*.525f,size.height*.33f),
+                            androidx.compose.ui.geometry.Offset(size.width*.595f,size.height*.315f), 4.dp.toPx())
+                        drawLine(Color(0xFFFF6673).copy(alpha = 0.9f), androidx.compose.ui.geometry.Offset(size.width*.435f,size.height*.365f),
+                            androidx.compose.ui.geometry.Offset(size.width*.565f,size.height*.365f), 1.4.dp.toPx())
                         // Low-opacity brand watermark behind the actual interactive controls.
                         drawIntoCanvas { canvas ->
                             val paint = android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG).apply {
-                                color = android.graphics.Color.argb(22, 255, 38, 56)
+                                color = android.graphics.Color.argb(38, 255, 38, 56)
                                 textSize = size.width * 0.105f
                                 typeface = android.graphics.Typeface.create("sans-serif-black", android.graphics.Typeface.BOLD)
                                 textAlign = android.graphics.Paint.Align.CENTER
                             }
                             canvas.nativeCanvas.save()
                             canvas.nativeCanvas.rotate(-18f, size.width * 0.52f, size.height * 0.52f)
-                            canvas.nativeCanvas.drawText("✹⃝𝑰🇵🇸⃝𝑬𝑳M𝑨𝑳oo3n✯", size.width * 0.52f, size.height * 0.53f, paint.apply { textSize = size.width * 0.052f })
+                            canvas.nativeCanvas.drawText("✹⃝𝑰🇵🇸⃝𝑬𝑳M𝑨𝑳oo3n✯", size.width * 0.52f, size.height * 0.49f, paint.apply { textSize = size.width * 0.074f })
                             paint.textSize = size.width * 0.043f
                             paint.color = android.graphics.Color.argb(18, 255, 255, 255)
-                            canvas.nativeCanvas.drawText("V P N", size.width * 0.52f, size.height * 0.58f, paint)
+                            canvas.nativeCanvas.drawText("V P N", size.width * 0.52f, size.height * 0.545f, paint)
                             canvas.nativeCanvas.restore()
                         }
                         drawContent()
@@ -500,36 +508,13 @@ internal fun MainScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (compactLayout) 7.dp else 9.dp),
             ) {
-            NeonBrandHeader(onMenu = onOpenDiagnostics, onSettings = onOpenSettings, compact = maxWidth < 360.dp)
+            NeonBrandHeader(onDiagnostics = onOpenDiagnostics, onVisibility = onOpenVisibility, onSettings = onOpenSettings, diagnosticsEnabled = connection != VpnConnectionState.CONNECTING, compact = screenWidth < 360.dp)
             SaveStatusBanner()
             val connected = connection == VpnConnectionState.CONNECTED
             val statusLabel = when (connection) {
                 VpnConnectionState.CONNECTED -> activity.uiText(R.string.status_connected)
                 VpnConnectionState.CONNECTING -> activity.uiText(R.string.status_connecting)
                 VpnConnectionState.DISCONNECTED -> activity.uiText(R.string.status_disconnected)
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                NeonInfoCard(
-                    title = stringResource(R.string.dashboard_connection_status),
-                    value = statusLabel,
-                    icon = if (connected) "✓" else "⛓",
-                    accent = if (connected) Color(0xFF00E676) else Color(0xFFFF2638),
-                    modifier = Modifier.weight(1f),
-                )
-                NeonInfoCard(
-                    title = stringResource(R.string.dashboard_connection_speed),
-                    value = connectionStats?.let {
-                        String.format(java.util.Locale.US, "%.2f Mbps",
-                            (it.downloadBytesPerSecond + it.uploadBytesPerSecond) * 8.0 / 1_000_000.0)
-                    } ?: "0.00 Mbps",
-                    icon = "⚡",
-                    accent = Color(0xFF00B8FF),
-                    modifier = Modifier.weight(1f),
-                )
             }
             if (alwaysOn) {
                 Text(
@@ -575,103 +560,8 @@ internal fun MainScreen(
             val actualProfile = profiles.firstOrNull { it.id == runtimeProfileId }
             val activeProfileError = globalSettings.applyTo(activeProfile.config).profileValidationError()?.let { activity.uiText(it) }
             // Keep the active-profile selector inside the same black/red visual system.
-            val profileColor = Color(0xFF090909)
+            val profileColor = Color(0xFF090D12)
             val onProfileColor = Color.White
-            Box(Modifier.fillMaxWidth()) {
-                Card(
-                    Modifier.fillMaxWidth().clickable { profileMenuExpanded = true },
-                    shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.5.dp, Color(0xFFFF4055)),
-                    elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
-                    colors = CardDefaults.cardColors(
-                        containerColor = profileColor,
-                        contentColor = onProfileColor,
-                        disabledContainerColor = profileColor,
-                        disabledContentColor = onProfileColor,
-                    ),
-                ) {
-                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
-                    Text(stringResource(R.string.profile), style = MaterialTheme.typography.labelMedium)
-                    Row(
-                        modifier = Modifier.fillMaxWidth(),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                    ) {
-                        if (activeProfile.flagEmoji.isNotEmpty()) {
-                            Surface(
-                                color = Color.White,
-                                contentColor = Color.Black,
-                                shape = RoundedCornerShape(6.dp),
-                                border = BorderStroke(1.dp, Color.Black.copy(alpha = 0.45f)),
-                            ) {
-                                Text(activeProfile.flagEmoji, modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp))
-                            }
-                        }
-                        ProfileSelectorLabel(
-                            activeProfile.localizedName(activity),
-                            activeProfile.config.type,
-                            onProfileColor,
-                            modifier = Modifier.weight(1f),
-                            style = MaterialTheme.typography.titleMedium,
-                        )
-                        Icon(Icons.Filled.ArrowDropDown, contentDescription = stringResource(R.string.select_profile), tint = onProfileColor)
-                    }
-                    if (actualProfile != null && actualProfile.id != activeProfile.id && connection != VpnConnectionState.DISCONNECTED) {
-                        Text(stringResource(R.string.connected_through, actualProfile.localizedNameWithFlag(activity)), style = MaterialTheme.typography.bodySmall)
-                    }
-                        DropdownMenu(
-                            profileMenuExpanded,
-                            { profileMenuExpanded = false },
-                            modifier = Modifier.widthIn(min = 280.dp).heightIn(max = profileMenuMaxHeight),
-                        ) {
-                            profiles.forEach { profile ->
-                                DropdownMenuItem(
-                                    text = {
-                                        ProfileSelectorLabel(
-                                            profile.localizedNameWithFlag(activity),
-                                            profile.config.type,                                            MaterialTheme.colorScheme.onSurface,
-                                            modifier = Modifier.fillMaxWidth(),                                        )
-                                    },                                    onClick = {
-                                        val useAsAlwaysOn = alwaysOn
-                                        if (useAsAlwaysOn || connection != VpnConnectionState.DISCONNECTED) {
-                                            withUnlockedKeys(profile) {
-                                                if (useAsAlwaysOn) connectionProfileId = profile.id else activeProfileId = profile.id
-                                                ProxyVpnService.switchProfile(activity, profile.id, useAsAlwaysOn)
-                                            }
-                                        } else {
-                                            activeProfileId = profile.id
-                                            ConfigWrites.submit("active-profile") { store.setActiveProfile(profile.id) }
-                                        }
-                                        profileMenuExpanded = false
-                                    },
-                                )
-                            }
-                        }
-                    }
-                }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().clickable(
-                    role = androidx.compose.ui.semantics.Role.Button, onClick = onOpenSplitTunnel,
-                ).heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                val secondary = MaterialTheme.colorScheme.onSurfaceVariant
-                Icon(Icons.AutoMirrored.Outlined.AltRoute, contentDescription = null, tint = secondary)
-                AdaptiveLabelRow(
-                    modifier = Modifier.weight(1f), minimumInlineWidth = 220.dp,
-                    label = { Text(stringResource(R.string.vpn_apps), it, style = MaterialTheme.typography.titleSmall) },
-                    trailing = {
-                        Text(
-                            if (globalSettings.routeAllApps) stringResource(R.string.vpn_apps_all)
-                            else stringResource(R.string.vpn_apps_selected, globalSettings.selectedPackages.size),
-                            style = MaterialTheme.typography.bodyMedium, color = secondary,
-                        )
-                    },
-                )
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = secondary)
-            }
             if (connection == VpnConnectionState.DISCONNECTED && activeProfileError != null) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
@@ -705,7 +595,12 @@ internal fun MainScreen(
                         }
                     },
                     enabled = connectionActionEnabled(connection, alwaysOn, writeStatus, activeProfileError == null),
-                    modifier = Modifier.width((maxWidth * 0.39f).coerceIn(136.dp, 164.dp)).height((maxWidth * 0.39f).coerceIn(136.dp, 164.dp)),
+                    modifier = Modifier.width((screenWidth * 0.56f).coerceIn(190.dp, 220.dp)).height((screenWidth * 0.56f).coerceIn(190.dp, 220.dp))
+                        .drawWithContent {
+                            drawContent()
+                            drawCircle(Color(0x66FF2638), radius = size.minDimension * 0.47f, style = Stroke(width = 3.dp.toPx()))
+                            drawCircle(Color(0x33FF6673), radius = size.minDimension * 0.41f, style = Stroke(width = 2.dp.toPx()))
+                        },
                     colors = androidx.compose.material3.ButtonDefaults.buttonColors(
                         containerColor = Color(0xFFD9001B), contentColor = Color.White,
                         disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
@@ -721,7 +616,7 @@ internal fun MainScreen(
                         Text(
                             when (connection) {
                                 VpnConnectionState.CONNECTED, VpnConnectionState.CONNECTING -> stringResource(R.string.disconnect)
-                                VpnConnectionState.DISCONNECTED -> stringResource(R.string.dashboard_connect_now)
+                                VpnConnectionState.DISCONNECTED -> stringResource(R.string.connect)
                             },
                             style = MaterialTheme.typography.titleLarge,
                             textAlign = TextAlign.Center,
@@ -732,82 +627,132 @@ internal fun MainScreen(
                 }
                 Text("❮❮", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
             }
-            val liveSession = VpnRuntimeState.session.value
-            var elapsedSeconds by remember(liveSession) { mutableStateOf(
-                liveSession?.let { connectionDuration(it.elapsedMillis(SystemClock.elapsedRealtime())).seconds } ?: 0
-            ) }
-            LaunchedEffect(liveSession) {
-                if (liveSession == null) {
-                    elapsedSeconds = 0
-                } else {
-                    while (true) {
-                        elapsedSeconds = connectionDuration(
-                            liveSession.elapsedMillis(SystemClock.elapsedRealtime())
-                        ).seconds
-                        delay(1_000)
-                    }
-                }
+            error?.let {
+                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.fillMaxWidth().padding(top = 8.dp))
             }
-            val usedBytes = (connectionStats?.native?.downloadBytes ?: 0L) +
-                (connectionStats?.native?.uploadBytes ?: 0L)
-            Card(
+            Row(
                 modifier = Modifier.fillMaxWidth(),
-                shape = RoundedCornerShape(18.dp),
-                colors = CardDefaults.cardColors(containerColor = Color(0xF0060606)),
-                border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
-                elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+                verticalAlignment = Alignment.CenterVertically,
             ) {
-                Row(
-                    Modifier.fillMaxWidth().padding(vertical = if (compactLayout) 9.dp else 12.dp, horizontal = if (compactLayout) 4.dp else 8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
+                NeonInfoCard(
+                    title = stringResource(R.string.dashboard_connection_speed),
+                    value = connectionStats?.let {
+                        String.format(java.util.Locale.US, "%.2f Mbps",
+                            (it.downloadBytesPerSecond + it.uploadBytesPerSecond) * 8.0 / 1_000_000.0)
+                    } ?: "0.00 Mbps",
+                    icon = "⚡",
+                    accent = Color(0xFF00B8FF),
+                    modifier = Modifier.weight(1f),
+                )
+                NeonInfoCard(
+                    title = stringResource(R.string.dashboard_connection_status),
+                    value = statusLabel,
+                    icon = if (connected) "✓" else "⛓",
+                    accent = if (connected) Color(0xFF00E676) else Color(0xFFFF2638),
+                    modifier = Modifier.weight(1f),
+                )
+            }
+            Box(Modifier.fillMaxWidth()) {
+                Card(
+                    Modifier.fillMaxWidth().clickable { profileMenuExpanded = true },
+                    shape = RoundedCornerShape(18.dp),
+                    border = BorderStroke(1.8.dp, Color(0xFF159DFF)),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
+                    colors = CardDefaults.cardColors(
+                        containerColor = profileColor,
+                        contentColor = onProfileColor,
+                        disabledContainerColor = profileColor,
+                        disabledContentColor = onProfileColor,
+                    ),
                 ) {
-                    Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("🗄️", style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
-                        Text(stringResource(R.string.dashboard_used_data), color = Color.White,
-                            style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
-                            textAlign = TextAlign.Center, maxLines = 2)
-                        Text(String.format(java.util.Locale.US, "%.2f MB", usedBytes / 1048576.0),
-                            color = Color(0xFFFFC928), style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactLayout) 12.sp else 16.sp),
-                            maxLines = 1)
+                    Column(Modifier.fillMaxWidth().padding(14.dp)) {
+                    Text("السيرفر", color = Color(0xFF159DFF), style = MaterialTheme.typography.titleMedium)
+                    Text("اختر سيرفر من القائمة", color = Color(0xFFB8C5D2), style = MaterialTheme.typography.bodySmall)
+                    Row(
+                        modifier = Modifier.fillMaxWidth(),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (activeProfile.flagEmoji.isNotEmpty()) {
+                            Surface(
+                                color = Color.White,
+                                contentColor = Color.Black,
+                                shape = RoundedCornerShape(6.dp),
+                                border = BorderStroke(1.dp, Color.Black.copy(alpha = 0.45f)),
+                            ) {
+                                Text(activeProfile.flagEmoji, modifier = Modifier.padding(horizontal = 5.dp, vertical = 2.dp))
+                            }
+                        }
+                        ProfileSelectorLabel(
+                            activeProfile.localizedName(activity),
+                            activeProfile.config.type,
+                            onProfileColor,
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                        Icon(Icons.Filled.ArrowDropDown, contentDescription = stringResource(R.string.select_profile), tint = onProfileColor)
                     }
-                    Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66FF2638)))
-                    Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("◷", color = Color(0xFF00D9F5), style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
-                        Text(stringResource(R.string.dashboard_session_duration), color = Color.White,
-                            style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
-                            textAlign = TextAlign.Center, maxLines = 2)
-                        Text(String.format(java.util.Locale.US, "%02d:%02d:%02d",
-                            elapsedSeconds / 3600, (elapsedSeconds / 60) % 60, elapsedSeconds % 60),
-                            color = Color(0xFF00D9F5), style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactLayout) 12.sp else 16.sp),
-                            maxLines = 1)
+                    if (actualProfile != null && actualProfile.id != activeProfile.id && connection != VpnConnectionState.DISCONNECTED) {
+                        Text(stringResource(R.string.connected_through, actualProfile.localizedNameWithFlag(activity)), style = MaterialTheme.typography.bodySmall)
                     }
-                    Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66FF2638)))
-                    Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("🌐", style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
-                        Text(stringResource(R.string.dashboard_current_server), color = Color.White,
-                            style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
-                            textAlign = TextAlign.Center, maxLines = 2)
-                        Text(if (connected) activeProfile.localizedName(activity) else stringResource(R.string.dashboard_not_connected),
-                            color = Color(0xFFD64CFF), style = MaterialTheme.typography.titleSmall.copy(fontSize = if (compactLayout) 11.sp else 14.sp),
-                            textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        DropdownMenu(
+                            profileMenuExpanded,
+                            { profileMenuExpanded = false },
+                            modifier = Modifier.widthIn(min = 280.dp).heightIn(max = (profileMenuMaxHeight - 64.dp).coerceAtLeast(180.dp)),
+                        ) {
+                            profiles.forEach { profile ->
+                                DropdownMenuItem(
+                                    text = {
+                                        ProfileSelectorLabel(
+                                            profile.localizedNameWithFlag(activity),
+                                            profile.config.type,                                            MaterialTheme.colorScheme.onSurface,
+                                            modifier = Modifier.fillMaxWidth(),                                        )
+                                    },                                    onClick = {
+                                        val useAsAlwaysOn = alwaysOn
+                                        if (useAsAlwaysOn || connection != VpnConnectionState.DISCONNECTED) {
+                                            withUnlockedKeys(profile) {
+                                                if (useAsAlwaysOn) connectionProfileId = profile.id else activeProfileId = profile.id
+                                                ProxyVpnService.switchProfile(activity, profile.id, useAsAlwaysOn)
+                                            }
+                                        } else {
+                                            activeProfileId = profile.id
+                                            ConfigWrites.submit("active-profile") { store.setActiveProfile(profile.id) }
+                                        }
+                                        profileMenuExpanded = false
+                                    },
+                                )
+                            }
+                        }
                     }
                 }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NeonActionTile("🌐", stringResource(R.string.dashboard_server_settings), stringResource(R.string.dashboard_choose_server), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
-                NeonActionTile("🛡️", stringResource(R.string.dashboard_ssh_settings), stringResource(R.string.dashboard_ssh_payload), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NeonActionTile("⚡", stringResource(R.string.dashboard_payload_settings), stringResource(R.string.dashboard_custom_payload), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onEditProfile(activeProfile.id) }
-                NeonActionTile("🛠️", stringResource(R.string.dashboard_advanced_settings), stringResource(R.string.dashboard_dns_more), Modifier.weight(1f), horizontal = maxWidth >= 400.dp) { onOpenSettings() }
             }
             FlowRow(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp),
                 verticalArrangement = Arrangement.spacedBy(8.dp),
-                maxItemsInEachRow = if (maxWidth < 520.dp) 2 else 4,
+                maxItemsInEachRow = if (screenWidth < 340.dp) 2 else 4,
             ) {
-                NeonActionTile("📤", stringResource(R.string.dashboard_share), stringResource(R.string.dashboard_application), Modifier.weight(1f)) {
+                NeonActionTile("⚙️", stringResource(R.string.dashboard_settings), " ", Modifier.weight(1f)) { onOpenSettings() }
+                NeonActionTile("⚡", stringResource(R.string.dashboard_payload_settings), " ", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🛡️", stringResource(R.string.dashboard_ssh_settings), " ", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
+                NeonActionTile("🌐", stringResource(R.string.dashboard_server_settings), " ", Modifier.weight(1f)) { onEditProfile(activeProfile.id) }
+                NeonActionTile("⭐", stringResource(R.string.dashboard_rate), " ", Modifier.weight(1f)) {
+                    val marketUri = Uri.parse("market://details?id=${activity.packageName}")
+                    val webUri = Uri.parse("https://play.google.com/store/apps/details?id=${activity.packageName}")
+                    try { activity.startActivity(Intent(Intent.ACTION_VIEW, marketUri)) }
+                    catch (_: ActivityNotFoundException) {
+                        try { activity.startActivity(Intent(Intent.ACTION_VIEW, webUri)) }
+                        catch (_: ActivityNotFoundException) { error = activity.uiText(R.string.no_browser) }
+                        catch (_: SecurityException) { error = activity.uiText(R.string.no_browser) }
+                    } catch (_: SecurityException) { error = activity.uiText(R.string.no_browser) }
+                }
+                NeonActionTile("🧹", "مسح", " ", Modifier.weight(1f)) { error = null }
+                NeonActionTile("📋", "نسخ", " ", Modifier.weight(1f)) {
+                    val clipboard = activity.getSystemService(android.content.Context.CLIPBOARD_SERVICE) as android.content.ClipboardManager
+                    clipboard.setPrimaryClip(android.content.ClipData.newPlainText("ELMALOO3N VPN", activeProfile.localizedName(activity)))
+                }
+                NeonActionTile("📤", stringResource(R.string.dashboard_share), " ", Modifier.weight(1f)) {
                     runCatching {
                         val sendIntent = Intent(Intent.ACTION_SEND).apply {
                             type = "text/plain"
@@ -816,24 +761,32 @@ internal fun MainScreen(
                         activity.startActivity(Intent.createChooser(sendIntent, "مشاركة ELMALOO3N VPN"))
                     }.onFailure { error = activity.uiText(R.string.no_browser) }
                 }
-                NeonActionTile("📋", stringResource(R.string.dashboard_diagnostic_log), stringResource(R.string.dashboard_diagnostics), Modifier.weight(1f)) { onOpenDiagnostics() }
-                NeonActionTile("⚙️", stringResource(R.string.dashboard_settings), stringResource(R.string.dashboard_application), Modifier.weight(1f)) { onOpenSettings() }
-                NeonActionTile("⭐", stringResource(R.string.dashboard_rate), stringResource(R.string.dashboard_application), Modifier.weight(1f)) {
-                    val marketUri = Uri.parse("market://details?id=${activity.packageName}")
-                    val webUri = Uri.parse("https://play.google.com/store/apps/details?id=${activity.packageName}")
-                    try {
-                        activity.startActivity(Intent(Intent.ACTION_VIEW, marketUri))
-                    } catch (_: ActivityNotFoundException) {
-                        try {
-                            activity.startActivity(Intent(Intent.ACTION_VIEW, webUri))
-                        } catch (_: ActivityNotFoundException) {
-                            error = activity.uiText(R.string.no_browser)
-                        } catch (_: SecurityException) {
-                            error = activity.uiText(R.string.no_browser)
-                        }
-                    } catch (_: SecurityException) {
-                        error = activity.uiText(R.string.no_browser)
-                    }
+            }
+            Surface(
+                modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp).clickable(onClick = onOpenSplitTunnel),
+                color = Color.Transparent,
+                contentColor = MaterialTheme.colorScheme.onSurface,
+                shape = RoundedCornerShape(12.dp),
+            ) {
+                Row(
+                    modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    val secondary = MaterialTheme.colorScheme.onSurfaceVariant
+                    Icon(Icons.AutoMirrored.Outlined.AltRoute, contentDescription = null, tint = secondary)
+                    AdaptiveLabelRow(
+                        modifier = Modifier.weight(1f), minimumInlineWidth = 220.dp,
+                        label = { Text(stringResource(R.string.vpn_apps), it, style = MaterialTheme.typography.titleSmall) },
+                        trailing = {
+                            Text(
+                                if (globalSettings.routeAllApps) stringResource(R.string.vpn_apps_all)
+                                else stringResource(R.string.vpn_apps_selected, globalSettings.selectedPackages.size),
+                                style = MaterialTheme.typography.bodyMedium, color = secondary,
+                            )
+                        },
+                    )
+                    Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = secondary)
                 }
             }
             if (connected) {
@@ -859,9 +812,6 @@ internal fun MainScreen(
                         }
                     }
                 }
-            }
-            error?.let {
-                Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 12.dp))
             }
             if (alwaysOn) {
                 Text(
@@ -911,9 +861,9 @@ internal fun MainScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
                 colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
-                    containerColor = Color(0xFF101010), contentColor = Color.White,
+                    containerColor = Color(0xFF031509), contentColor = Color.White,
                 ),
-                border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+                border = BorderStroke(2.dp, Color(0xFF00E676)),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -926,6 +876,7 @@ internal fun MainScreen(
                     Text("🇵🇸", style = MaterialTheme.typography.headlineLarge)
                 }
             }
+            Text("👑  معًا نحو إنترنت حر وآمن  👑", color = Color.White, style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center, modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp))
             }        }
     }
     if (showCrashReport) {
@@ -985,7 +936,15 @@ internal fun MainScreen(
 
 
 @Composable
-private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit, compact: Boolean = false) {
+private fun NeonBrandHeader(
+    onDiagnostics: () -> Unit,
+    onVisibility: () -> Unit,
+    onSettings: () -> Unit,
+    diagnosticsEnabled: Boolean,
+    compact: Boolean = false,
+) {
+    var menuExpanded by remember { mutableStateOf(false) }
+    val mainActionsLabel = stringResource(R.string.main_actions)
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -993,11 +952,36 @@ private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit, compact:
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Surface(Modifier.clickable(onClick = onMenu), color = Color(0xFF090909),
-                shape = RoundedCornerShape(50), border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
-                shadowElevation = 8.dp) {
-                Text("☰", color = Color.White, fontSize = 25.sp,
-                    modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp))
+            Box {
+                Surface(
+                    Modifier.semantics { contentDescription = mainActionsLabel }.clickable { menuExpanded = true },
+                    color = Color(0xFF090909),
+                    shape = RoundedCornerShape(50),
+                    border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+                    shadowElevation = 8.dp,
+                ) {
+                    Text(
+                        "☰",
+                        color = Color.White,
+                        fontSize = 25.sp,
+                        modifier = Modifier.padding(horizontal = 13.dp, vertical = 5.dp),
+                    )
+                }
+                DropdownMenu(expanded = menuExpanded, onDismissRequest = { menuExpanded = false }) {
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.diagnostics)) },
+                        enabled = diagnosticsEnabled,
+                        onClick = { menuExpanded = false; onDiagnostics() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.visibility)) },
+                        onClick = { menuExpanded = false; onVisibility() },
+                    )
+                    DropdownMenuItem(
+                        text = { Text(stringResource(R.string.settings)) },
+                        onClick = { menuExpanded = false; onSettings() },
+                    )
+                }
             }
             Spacer(Modifier.weight(1f))
             Surface(Modifier.clickable(onClick = onSettings), color = Color(0xFF090909),
@@ -1009,17 +993,25 @@ private fun NeonBrandHeader(onMenu: () -> Unit, onSettings: () -> Unit, compact:
         }
         Text("👑", color = Color(0xFFFFC83D), style = MaterialTheme.typography.headlineLarge.copy(fontSize = if (compact) 40.sp else 48.sp,
             shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFFB300), blurRadius = 18f)))
-        Text(
-            "✹⃝🇵🇸⃝ ELMALOO3N ✯",
-            color = Color.White,
-            style = MaterialTheme.typography.headlineMedium.copy(
-                fontSize = if (compact) 24.sp else 29.sp, letterSpacing = 0.6.sp,
-                shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFF2638), blurRadius = 18f),
-            ),
-            textAlign = TextAlign.Center,
-            maxLines = 1,
-            softWrap = false,
-        )
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceEvenly,
+        ) {
+            Text("🇵🇸", style = MaterialTheme.typography.headlineSmall)
+            Text(
+                "✹⃝ I 🇵🇸⃝ ELMALoo3n ✯",
+                color = Color.White,
+                style = MaterialTheme.typography.headlineMedium.copy(
+                    fontSize = if (compact) 19.sp else 25.sp, letterSpacing = 0.1.sp,
+                    shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFF2638), blurRadius = 18f),
+                ),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                softWrap = false,
+            )
+            Text("🇵🇸", style = MaterialTheme.typography.headlineSmall)
+        }
         Surface(
             color = Color(0xFFB90020),
             shape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp),
@@ -1084,12 +1076,10 @@ private fun NeonActionTile(
         "🌐" -> Color(0xFF28C7F7)
         "🛡️" -> Color(0xFFFFC247)
         "⚡" -> Color(0xFFFF8055)
-        "🛠️" -> Color(0xFFC084FC)
-        "📤" -> Color(0xFFE879F9)
-        "📋" -> Color(0xFF60A5FA)
-        "⚙️" -> Color(0xFFB8C0CC)
-        "🧹" -> Color(0xFFFF4055)
-        "🔄" -> Color(0xFF28C7F7)
+        "🛠️", "⚙️" -> Color(0xFFC084FC)
+        "📤" -> Color(0xFF60A5FA)
+        "📋" -> Color(0xFFE879F9)
+        "🧹" -> Color(0xFFB8C0CC)
         "⭐" -> Color(0xFFFFC247)
         else -> Color(0xFFFF2638)
     }
@@ -1127,7 +1117,7 @@ private fun NeonActionTile(
                 )
             },
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = when (emoji) { "🌐" -> Color(0xF20A1820); "🛡️" -> Color(0xF21B1609); "⚡" -> Color(0xF21D100B); "🛠️" -> Color(0xF2160F20); "📤" -> Color(0xF21B0D20); "📋" -> Color(0xF210151B); "⚙️" -> Color(0xF2141414); "⭐" -> Color(0xF21B1709); else -> Color(0xF2080808) }),
+        colors = CardDefaults.cardColors(containerColor = when (emoji) { "🌐" -> Color(0xF20A1820); "🛡️" -> Color(0xF21B1609); "⚡" -> Color(0xF21D100B); "🛠️", "⚙️" -> Color(0xF2160F20); "📤" -> Color(0xF210151B); "📋" -> Color(0xF21B0D20); "🧹" -> Color(0xF2141414); "⭐" -> Color(0xF21B1709); else -> Color(0xF2080808) }),
         border = BorderStroke(1.5.dp, accent),
         elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
     ) {
@@ -1141,8 +1131,10 @@ private fun NeonActionTile(
                 Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     Text(title, color = Color.White, style = MaterialTheme.typography.titleMedium,
                         textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall,
-                        textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    if (subtitle.isNotBlank()) {
+                        Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall,
+                            textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
                 }
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = Color.White)
             }
@@ -1155,8 +1147,10 @@ private fun NeonActionTile(
                 Text(emoji, style = MaterialTheme.typography.headlineLarge.copy(fontSize = 26.sp))
                 Text(title, color = Color.White, style = MaterialTheme.typography.titleSmall.copy(fontSize = 12.sp, lineHeight = 14.sp),
                     textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.sp, lineHeight = 12.sp),
-                    textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                if (subtitle.isNotBlank()) {
+                    Text(subtitle, color = Color(0xFFD5D5D5), style = MaterialTheme.typography.bodySmall.copy(fontSize = 9.sp, lineHeight = 10.sp),
+                        textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
             }
         }
     }
@@ -1257,11 +1251,14 @@ private fun ConnectionTimingDetails(session: ConnectionSession) {
     val startedAt = formatConnectionStartedAt(session.startedAtMillis, systemFormattingLocale())
     val seconds = duration.seconds
     val elapsed = when {
-        seconds < 60 -> stringResource(R.string.connection_duration_seconds, seconds)        seconds < 600 -> stringResource(R.string.connection_duration_minutes_seconds, seconds / 60, seconds % 60)
-        seconds < 3_600 -> stringResource(R.string.connection_duration_minutes, seconds / 60)        seconds < 86_400 -> stringResource(R.string.connection_duration_hours_minutes, seconds / 3_600, seconds / 60 % 60)
+        seconds < 60 -> stringResource(R.string.connection_duration_seconds, seconds)
+        seconds < 600 -> stringResource(R.string.connection_duration_minutes_seconds, seconds / 60, seconds % 60)
+        seconds < 3_600 -> stringResource(R.string.connection_duration_minutes, seconds / 60)
+        seconds < 86_400 -> stringResource(R.string.connection_duration_hours_minutes, seconds / 3_600, seconds / 60 % 60)
         else -> stringResource(R.string.connection_duration_days_hours, seconds / 86_400, seconds / 3_600 % 24)
     }
-    Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {        Text(
+    Column(Modifier.padding(start = 14.dp, end = 14.dp, bottom = 12.dp)) {
+        Text(
             stringResource(R.string.connection_started_at, startedAt),
             style = MaterialTheme.typography.labelSmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,

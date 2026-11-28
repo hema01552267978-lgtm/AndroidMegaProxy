@@ -210,6 +210,10 @@ class VpnDeviceTest : DeviceTestBase() {
                         it.tcpRttMillis == null && it.tcpRetransmits == null
                 } == true
             }
+            device.findObject(androidx.test.uiautomator.UiSelector().scrollable(true)).let { scroll ->
+                if (scroll.exists()) androidx.test.uiautomator.UiScrollable(androidx.test.uiautomator.UiSelector().scrollable(true))
+                    .scrollIntoView(androidx.test.uiautomator.UiSelector().text(text(R.string.quic_rtt)))
+            }
             appNode(androidx.test.uiautomator.By.text(text(R.string.quic_rtt)))
             await("HTTP/3 badge did not update") { VpnRuntimeState.transportProtocol.value == VpnTransportProtocol.HTTP_3 }
             click(R.string.disconnect)

@@ -222,7 +222,7 @@
     <string name="dashboard_share">مشاركة</string>
     <string name="dashboard_application">التطبيق</string>
     <string name="dashboard_diagnostics">التشخيص</string>
-    <string name="dashboard_settings">إعدادات</string>
+    <string name="dashboard_settings">إعدادات VPN</string>
     <string name="dashboard_rate">تقييم</string>
     <string name="dashboard_developer_contact">تواصل مع المطور</string>
     <string name="dashboard_diagnostic_log">سجل التشخيص</string>
