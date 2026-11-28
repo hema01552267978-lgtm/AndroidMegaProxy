@@ -622,4 +622,27 @@
     <string name="auth_probe_host_help">For HTTPS over TCP diagnostics. Use the server\'s configured knock host to reveal masked authentication errors. Leave empty if unknown.</string>
     <string name="validation_auth_probe_host">Enter a hostname without a URL, path or port.</string>
     <string name="document_picker_unavailable">The system file picker is unavailable.</string>
+    <string name="dashboard_connection_status">Connection status</string>
+    <string name="dashboard_connection_speed">Connection speed</string>
+    <string name="dashboard_tagline">Browse freely · No limits</string>
+    <string name="dashboard_server_settings">Server settings</string>
+    <string name="dashboard_choose_server">Choose a server</string>
+    <string name="dashboard_ssh_settings">SSH settings</string>
+    <string name="dashboard_ssh_payload">SSH Payload</string>
+    <string name="dashboard_payload_settings">Payload settings</string>
+    <string name="dashboard_custom_payload">Custom Payload</string>
+    <string name="dashboard_advanced_settings">Advanced settings</string>
+    <string name="dashboard_dns_more">DNS and more</string>
+    <string name="dashboard_used_data">Data used</string>
+    <string name="dashboard_session_duration">Session duration</string>
+    <string name="dashboard_current_server">Current server</string>
+    <string name="dashboard_not_connected">Not connected</string>
+    <string name="dashboard_connect_now">Connect now</string>
+    <string name="dashboard_secure_connection">Secure connection</string>
+    <string name="dashboard_share">Share</string>
+    <string name="dashboard_application">App</string>
+    <string name="dashboard_diagnostics">Diagnostics</string>
+    <string name="dashboard_settings">Settings</string>
+    <string name="dashboard_rate">Rate</string>
+    <string name="dashboard_developer_contact">Contact developer</string>
 </resources>
