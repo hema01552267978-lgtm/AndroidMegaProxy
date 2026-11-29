@@ -50,6 +50,8 @@ type config struct {
 	SSHMaxChannels                   int      `json:"sshMaxChannels"`
 	SSHRotationMinutes               int      `json:"sshRotationMinutes"`
 	SSHRotationMB                    int      `json:"sshRotationMb"`
+	SSHPayload                       string   `json:"sshPayload"`
+	SSHPayloadMode                   string   `json:"sshPayloadMode"`
 }
 
 func parseConfig(raw string) (config, error) {
@@ -152,6 +154,13 @@ func parseConfig(raw string) (config, error) {
 	}
 	if !c.isHTTPProxy() && c.Type != "SSH" && c.Type != "SSH_JUMP" && c.Type != "SOCKS5" {
 		return c, fmt.Errorf("unsupported proxy type %q", c.Type)
+	}
+	if len(c.SSHPayload) > 16*1024 {
+		return c, errors.New("SSH payload exceeds 16 KiB")
+	}
+	if c.SSHPayloadMode == "" { c.SSHPayloadMode = "HTTP" }
+	if c.SSHPayloadMode != "HTTP" && c.SSHPayloadMode != "DIRECT" {
+		return c, errors.New("invalid SSH payload mode")
 	}
 	if c.SSHAuthMode == "" {
 		c.SSHAuthMode = "AUTO"
