@@ -51,10 +51,10 @@ abstract class DeviceTestBase {
     }
     protected fun click(id: Int) {
         // Dashboard's primary action is labelled "Connect now" after the redesign.
-        val labels = if (id == R.string.connect) {
-            listOf(text(R.string.dashboard_connect_now), text(id))
-        } else {
-            listOf(text(id))
+        val labels = when (id) {
+            R.string.connect -> listOf(text(R.string.dashboard_connect_now), text(id))
+            R.string.disconnect -> listOf(text(R.string.reconnect_now), text(id))
+            else -> listOf(text(id))
         }
         device.waitForIdle()
         var selector = labels.asSequence()
