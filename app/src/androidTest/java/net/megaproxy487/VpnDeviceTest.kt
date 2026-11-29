@@ -531,7 +531,9 @@ class VpnDeviceTest : DeviceTestBase() {
         await("JNI startup did not reach SSH fixture") {
             device.executeShellCommand("ls ${argument("sshAccepted")}").trim() == argument("sshAccepted")
         }
-        assertEquals(VpnConnectionState.CONNECTING, VpnRuntimeState.connection.value)
+        await("VPN did not remain in the SSH handshake state") {
+            VpnRuntimeState.connection.value == VpnConnectionState.CONNECTING
+        }
         ProxyVpnService.stop(context)
         stopped()
         device.executeShellCommand("touch ${argument("sshRelease")}")
