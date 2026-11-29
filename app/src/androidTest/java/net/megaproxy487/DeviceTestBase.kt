@@ -53,7 +53,7 @@ abstract class DeviceTestBase {
         // Dashboard's primary action is labelled "Connect now" after the redesign.
         val labels = when (id) {
             R.string.connect -> listOf(text(R.string.dashboard_connect_now), text(id))
-            R.string.disconnect -> listOf(text(R.string.reconnect_now), text(id))
+            R.string.disconnect -> listOf(text(R.string.reconnect), text(R.string.reconnect_now), text(id))
             else -> listOf(text(id))
         }
         device.waitForIdle()
