@@ -193,6 +193,17 @@
           "default": "HTTP",
           "description": "HTTP requires a successful 200 response; DIRECT sends the payload and skips response parsing."
         },
+        "sshPayloadTargetHost": {
+          "type": "string",
+          "maxLength": 253,
+          "description": "Optional host requested by the payload; defaults to the profile host."
+        },
+        "sshPayloadTargetPort": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 65535,
+          "description": "Optional destination port requested by the payload; zero defaults to the profile port."
+        },
         "trustedHostKey": {
           "type": "string",
           "maxLength": 256
