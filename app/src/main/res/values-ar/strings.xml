@@ -226,4 +226,12 @@
     <string name="dashboard_rate">تقييم</string>
     <string name="dashboard_developer_contact">تواصل مع المطور</string>
     <string name="dashboard_diagnostic_log">سجل التشخيص</string>
-    <string name="ssh_payload_title">SSH Payload</string>\n    <string name="ssh_payload_help">طلب اختياري يُرسل قبل مصافحة SSH. يدعم [method] و[host] و[port] و[host_port] و[protocol] و[crlf] و[cr] و[lf] و[lfcr] و[ssh] و[ua]. اتركه فارغًا للاتصال المباشر.</string>\n    <string name="ssh_payload_direct_title">وضع Direct / Dropbear</string>\n    <string name="ssh_payload_direct_help">إرسال Payload وتخطي التحقق من استجابة HTTP 200.</string>\n    <string name="validation_ssh_payload">إعدادات SSH Payload غير صالحة أو تتجاوز 16 كيلوبايت.</string>\n</resources>
+    <string name="ssh_payload_title">SSH Payload</string>
+    <string name="ssh_payload_help">طلب اختياري يُرسل قبل مصافحة SSH. يدعم [method] و[host] و[port] و[host_port] و[protocol] و[crlf] و[cr] و[lf] و[lfcr] و[ssh] و[ua]. اتركه فارغًا للاتصال المباشر.</string>
+    <string name="ssh_payload_direct_title">وضع Direct / Dropbear</string>
+    <string name="ssh_payload_direct_help">إرسال Payload وتخطي التحقق من استجابة HTTP 200.</string>
+    <string name="validation_ssh_payload">إعدادات SSH Payload غير صالحة أو تتجاوز 16 كيلوبايت.</string>
+    <string name="ssh_payload_target_host">عنوان الوجهة داخل Payload (اختياري)</string>
+    <string name="ssh_payload_target_host_help">المضيف المطلوب عبر CONNECT. اتركه فارغًا لاستخدام مضيف الملف الشخصي.</string>
+    <string name="ssh_payload_target_port">منفذ الوجهة (0 = منفذ الملف الشخصي)</string>
+</resources>
