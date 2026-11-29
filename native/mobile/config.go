@@ -52,6 +52,8 @@ type config struct {
 	SSHRotationMB                    int      `json:"sshRotationMb"`
 	SSHPayload                       string   `json:"sshPayload"`
 	SSHPayloadMode                   string   `json:"sshPayloadMode"`
+	SSHPayloadTargetHost              string   `json:"sshPayloadTargetHost"`
+	SSHPayloadTargetPort              int      `json:"sshPayloadTargetPort"`
 }
 
 func parseConfig(raw string) (config, error) {
@@ -159,6 +161,8 @@ func parseConfig(raw string) (config, error) {
 		return c, errors.New("SSH payload exceeds 16 KiB")
 	}
 	if c.SSHPayloadMode == "" { c.SSHPayloadMode = "HTTP" }
+	if c.SSHPayloadTargetHost != "" && !validProxyHost(strings.TrimSpace(c.SSHPayloadTargetHost)) { return c, errors.New("invalid SSH payload target host") }
+	if c.SSHPayloadTargetPort < 0 || c.SSHPayloadTargetPort > 65535 { return c, errors.New("invalid SSH payload target port") }
 	if c.SSHPayloadMode != "HTTP" && c.SSHPayloadMode != "DIRECT" {
 		return c, errors.New("invalid SSH payload mode")
 	}
