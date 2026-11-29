@@ -113,6 +113,8 @@ class NativeProxyCore(
         .put("sshAuthMode", config.sshAuthMode.name)
         .put("sshPayload", config.sshPayload)
         .put("sshPayloadMode", config.sshPayloadMode)
+        .put("sshPayloadTargetHost", config.sshPayloadTargetHost.trim())
+        .put("sshPayloadTargetPort", config.sshPayloadTargetPort)
         .put("sshKeepaliveSeconds", config.sshKeepaliveSeconds)
         .put("sshMaxChannels", config.sshMaxChannels)
         .put("sshRotationMinutes", config.sshRotationMinutes)
