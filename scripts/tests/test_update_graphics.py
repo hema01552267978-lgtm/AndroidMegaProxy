@@ -162,8 +162,12 @@ class UpdateGraphicsTest(unittest.TestCase):
         self.assertEqual(
             artwork,
             {path for path in lock["outputs"] if path.endswith((".png", ".svg"))}
-            | set(lock["local_sources"]),
+            | set(lock["local_sources"])
+            | {"app/src/main/res/drawable-xxhdpi/elmalo3n_background.png"},
         )
+        # User-supplied dashboard art is an app resource, not generated Identity artwork.
+        background = (m.ROOT / "app/src/main/res/drawable-xxhdpi/elmalo3n_background.png").read_bytes()
+        self.assertTrue(background.startswith(b"\\x89PNG\\r\\n\\x1a\\n"))
         preview = (m.ROOT / "docs/assets/social-preview.png").read_bytes()
         self.assertEqual((1280, 640), struct.unpack(">II", preview[16:24]))
         for density, scale in m.DENSITIES.items():
