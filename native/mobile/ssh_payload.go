@@ -33,16 +33,23 @@ func expandSSHPayload(template, host string, port int) string {
 }
 
 func writePayloadParts(ctx context.Context, conn net.Conn, payload string) error {
-	payload = strings.ReplaceAll(payload, "[delay_split]", "\x00DELAY_SPLIT\x00")
-	payload = strings.ReplaceAll(payload, "[split]", "\x00SPLIT\x00")
-	parts := strings.Split(payload, "\x00SPLIT\x00")
-	for i, part := range parts {
-		delayed := strings.Contains(part, "\x00DELAY_SPLIT\x00")
-		part = strings.ReplaceAll(part, "\x00DELAY_SPLIT\x00", "")
-		if part != "" {
-			if _, err := io.WriteString(conn, part); err != nil { return fmt.Errorf("write SSH payload: %w", err) }
+	const split = "\x00SPLIT\x00"
+	const delayed = "\x00DELAY_SPLIT\x00"
+	payload = strings.ReplaceAll(payload, "[split]", split)
+	payload = strings.ReplaceAll(payload, "[delay_split]", delayed)
+	for payload != "" {
+		splitAt, delayedAt := strings.Index(payload, split), strings.Index(payload, delayed)
+		at, marker := splitAt, split
+		if delayedAt >= 0 && (at < 0 || delayedAt < at) { at, marker = delayedAt, delayed }
+		if at < 0 {
+			if _, err := io.WriteString(conn, payload); err != nil { return fmt.Errorf("write SSH payload: %w", err) }
+			break
 		}
-		if delayed && i < len(parts)-1 {
+		if at > 0 {
+			if _, err := io.WriteString(conn, payload[:at]); err != nil { return fmt.Errorf("write SSH payload: %w", err) }
+		}
+		payload = payload[at+len(marker):]
+		if marker == delayed {
 			timer := time.NewTimer(time.Second)
 			select {
 			case <-ctx.Done(): timer.Stop(); return ctx.Err()
