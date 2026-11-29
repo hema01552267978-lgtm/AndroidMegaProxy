@@ -121,16 +121,16 @@ class InstrumentationResultTest(unittest.TestCase):
             m.prepare_emulator(response, 26)
         self.assertIsNone(next(states, None))
 
-    def test_emulator_rejects_an_unvalidated_default_network(self):
+    def test_emulator_rejects_wrong_default_network_or_missing_internet_capability(self):
         for state in (
             "Active default network: 100\nNetworkAgentInfo{ network{101} nc{[ Transports: WIFI Capabilities: INTERNET&VALIDATED]}}",
-            "Active default network: 100\nNetworkAgentInfo{ network{100} Score(IS_VALIDATED) nc{[ Transports: WIFI Capabilities: INTERNET&NOT_VPN]}}",
+            "Active default network: 100\nNetworkAgentInfo{ network{100} Score(IS_VALIDATED) nc{[ Transports: WIFI Capabilities: NOT_VPN]}}",
         ):
             with (
                 self.subTest(state=state),
                 patch.object(m.time, "monotonic", side_effect=[0, 91]),
             ):
-                with self.assertRaisesRegex(RuntimeError, "no validated default Wi-Fi"):
+                with self.assertRaisesRegex(RuntimeError, "no default Wi-Fi network with Internet capability"):
                     m.prepare_emulator(Mock(return_value=state), 26)
 
     def test_invalid_utf8_logs_preserve_evidence_cleanup_and_test_verdict(self):
