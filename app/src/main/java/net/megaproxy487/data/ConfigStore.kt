@@ -716,6 +716,8 @@ class ConfigStore(context: Context) {
         put("sshProfile", config.sshProfile.name)
         put("sshPayload", config.sshPayload)
         put("sshPayloadMode", config.sshPayloadMode)
+        put("sshPayloadTargetHost", config.sshPayloadTargetHost.trim())
+        put("sshPayloadTargetPort", config.sshPayloadTargetPort)
         put("trustedHostKey", config.trustedHostKey)
         put("acceptAnyHostKey", config.acceptAnyHostKey)
         put("jumpHost", config.jumpHost.trim())
@@ -780,6 +782,8 @@ class ConfigStore(context: Context) {
             sshProfile = enumValue(item.optString("sshProfile"), SshProfile.DEFAULT),
             sshPayload = item.optString("sshPayload").take(16 * 1024),
             sshPayloadMode = item.optString("sshPayloadMode", "HTTP").takeIf { it in setOf("HTTP", "DIRECT") } ?: "HTTP",
+            sshPayloadTargetHost = item.optString("sshPayloadTargetHost").take(253),
+            sshPayloadTargetPort = item.optInt("sshPayloadTargetPort", 0).coerceIn(0, 65535),
             trustedHostKey = item.optString("trustedHostKey"),
             acceptAnyHostKey = item.optBoolean("acceptAnyHostKey", false),
             jumpHost = item.optString("jumpHost"),
