@@ -30,10 +30,10 @@ class KeystoreProcessDeviceTest : DeviceTestBase() {
     private fun clickAppButton(id: Int, inDialog: Boolean = false) {
         val dialog = hasAnyAncestor(isDialog())
         // The redesigned dashboard labels the primary action "Connect now".
-        val labels = if (id == R.string.connect) {
-            listOf(text(R.string.dashboard_connect_now), text(id))
-        } else {
-            listOf(text(id))
+        val labels = when (id) {
+            R.string.connect -> listOf(text(R.string.dashboard_connect_now), text(id))
+            R.string.disconnect -> listOf(text(R.string.reconnect_now), text(id))
+            else -> listOf(text(id))
         }
         fun target(label: String) = hasText(label) and hasClickAction() and
             (if (inDialog) dialog else !dialog) and
