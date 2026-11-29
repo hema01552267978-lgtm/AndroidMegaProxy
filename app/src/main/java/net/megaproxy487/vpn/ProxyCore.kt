@@ -111,6 +111,8 @@ class NativeProxyCore(
         .put("jumpAcceptAnyHostKey", config.jumpAcceptAnyHostKey)
         .put("sameJumpAuthentication", config.sameJumpAuthentication)
         .put("sshAuthMode", config.sshAuthMode.name)
+        .put("sshPayload", config.sshPayload)
+        .put("sshPayloadMode", config.sshPayloadMode)
         .put("sshKeepaliveSeconds", config.sshKeepaliveSeconds)
         .put("sshMaxChannels", config.sshMaxChannels)
         .put("sshRotationMinutes", config.sshRotationMinutes)
