@@ -516,7 +516,7 @@ def prepare_emulator(shell, api):
                 and f"network{{{default[1]}}}" in line
                 and "Transports: WIFI" in line
                 # The fixture checks host-only reachability; public validation probes can be blocked.
-                and re.search(r"Capabilities:[^\\]]*\\bINTERNET\\b", line)
+                and re.search(r"Capabilities:[^\]]*\bINTERNET\b", line)
                 for line in state.splitlines()
             )
         ):
