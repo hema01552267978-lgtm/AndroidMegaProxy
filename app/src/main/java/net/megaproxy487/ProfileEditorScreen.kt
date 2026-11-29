@@ -397,6 +397,26 @@ internal fun ProfileEditorScreen(activity: Activity, profileId: String?, onBack:
 
                 if (config.type.isSsh) {
                   item {
+                    Text(stringResource(R.string.ssh_payload_title), style = MaterialTheme.typography.titleMedium)
+                  }
+                  item {
+                    OutlinedTextField(
+                      value = config.sshPayload,
+                      onValueChange = { value -> acceptText(value, 16 * 1024) { updateConfig(config.copy(sshPayload = it)) } },
+                      label = { FieldLabel(stringResource(R.string.ssh_payload_title)) },
+                      supportingText = { Text(stringResource(R.string.ssh_payload_help)) },
+                      minLines = 4, maxLines = 8,
+                      modifier = Modifier.fillMaxWidth().revealOnKeyboard(),
+                    )
+                  }
+                  item {
+                    SettingSwitchRow(
+                      config.sshPayloadMode == "DIRECT",
+                      stringResource(R.string.ssh_payload_direct_title),
+                      stringResource(R.string.ssh_payload_direct_help),
+                    ) { direct -> updateConfig(config.copy(sshPayloadMode = if (direct) "DIRECT" else "HTTP")) }
+                  }
+                  item {
                     OutlinedTextField(config.privateKey, { value -> acceptText(value, 64 * 1024) { updateConfig(config.withSshKey(it, jump = false)) } }, label = { FieldLabel(stringResource(R.string.private_key_optional)) }, supportingText = { Text(stringResource(R.string.private_key_format_hint)) }, minLines = 3, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().revealOnKeyboard())
                   }
                   item {
