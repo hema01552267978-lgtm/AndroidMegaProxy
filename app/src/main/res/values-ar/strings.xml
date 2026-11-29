@@ -226,4 +226,4 @@
     <string name="dashboard_rate">تقييم</string>
     <string name="dashboard_developer_contact">تواصل مع المطور</string>
     <string name="dashboard_diagnostic_log">سجل التشخيص</string>
-</resources>
+    <string name="ssh_payload_title">SSH Payload</string>\n    <string name="ssh_payload_help">طلب اختياري يُرسل قبل مصافحة SSH. يدعم [method] و[host] و[port] و[host_port] و[protocol] و[crlf] و[cr] و[lf] و[lfcr] و[ssh] و[ua]. اتركه فارغًا للاتصال المباشر.</string>\n    <string name="ssh_payload_direct_title">وضع Direct / Dropbear</string>\n    <string name="ssh_payload_direct_help">إرسال Payload وتخطي التحقق من استجابة HTTP 200.</string>\n    <string name="validation_ssh_payload">إعدادات SSH Payload غير صالحة أو تتجاوز 16 كيلوبايت.</string>\n</resources>
