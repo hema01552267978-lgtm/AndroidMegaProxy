@@ -66,7 +66,7 @@ abstract class DeviceTestBase {
                 for (label in labels) {
                     val found = UiScrollable(UiSelector().scrollable(true))
                         .scrollIntoView(UiSelector().text(label))
-                    if (found != null && found.exists()) {
+                    if (found != null) {
                         selector = By.text(label)
                         break
                     }
