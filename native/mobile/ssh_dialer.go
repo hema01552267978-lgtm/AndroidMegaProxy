@@ -154,7 +154,9 @@ func (d *sshDialer) session(ctx context.Context) (*ssh.Client, error) {
 			return nil, fmt.Errorf("jump host could not reach destination SSH host: %w", err)
 		}
 		report(d.reporter, "event=ssh_transport hop=destination stage=direct_tcpip result=success elapsed_ms=%d", time.Since(started).Milliseconds())
-		client, err := newSSHClient(ctx, &sshJumpConn{Conn: nested, transport: raw}, d.config.Host, d.config.Username, d.config.Password, d.config.PrivateKey, d.config.PrivateKeyPassphrase, d.config.TrustedHostKey, d.config.AcceptAnyHostKey, d.config.SSHProfile, d.config.SSHAuthMode, "destination", d.reporter)
+		payloadConn, payloadErr := injectSSHPayload(ctx, &sshJumpConn{Conn: nested, transport: raw}, d.config, d.reporter)
+		if payloadErr != nil { jump.Close(); return nil, payloadErr }
+		client, err := newSSHClient(ctx, payloadConn, d.config.Host, d.config.Username, d.config.Password, d.config.PrivateKey, d.config.PrivateKeyPassphrase, d.config.TrustedHostKey, d.config.AcceptAnyHostKey, d.config.SSHProfile, d.config.SSHAuthMode, "destination", d.reporter)
 		if err != nil {
 			jump.Close()
 			return nil, err
@@ -168,7 +170,9 @@ func (d *sshDialer) session(ctx context.Context) (*ssh.Client, error) {
 			return nil, fmt.Errorf("dial SSH host: %w", err)
 		}
 		report(d.reporter, "event=ssh_transport hop=destination stage=tcp_connect result=success elapsed_ms=%d", time.Since(started).Milliseconds())
-		client, err := newSSHClient(ctx, raw, d.config.Host, d.config.Username, d.config.Password, d.config.PrivateKey, d.config.PrivateKeyPassphrase, d.config.TrustedHostKey, d.config.AcceptAnyHostKey, d.config.SSHProfile, d.config.SSHAuthMode, "destination", d.reporter)
+		payloadConn, payloadErr := injectSSHPayload(ctx, raw, d.config, d.reporter)
+		if payloadErr != nil { raw.Close(); return nil, payloadErr }
+		client, err := newSSHClient(ctx, payloadConn, d.config.Host, d.config.Username, d.config.Password, d.config.PrivateKey, d.config.PrivateKeyPassphrase, d.config.TrustedHostKey, d.config.AcceptAnyHostKey, d.config.SSHProfile, d.config.SSHAuthMode, "destination", d.reporter)
 		if err != nil {
 			raw.Close()
 			return nil, err
