@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
@@ -653,6 +654,7 @@ internal fun MainScreen(
                         containerColor = Color(0xFFD9001B), contentColor = Color.White,
                         disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
                     ),
+                    contentPadding = PaddingValues(0.dp),
                     border = BorderStroke(3.dp, Color(0xFFFF6673)),
                     elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 18.dp, pressedElevation = 3.dp),
                 ) {
@@ -666,11 +668,20 @@ internal fun MainScreen(
                                 VpnConnectionState.CONNECTED, VpnConnectionState.CONNECTING -> stringResource(R.string.disconnect)
                                 VpnConnectionState.DISCONNECTED -> stringResource(R.string.dashboard_connect_now)
                             },
-                            style = MaterialTheme.typography.titleLarge,
+                            style = MaterialTheme.typography.titleLarge.copy(fontSize = 18.sp, lineHeight = 22.sp),
                             textAlign = TextAlign.Center,
-                            maxLines = 2,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
                         )
-                        Text(stringResource(R.string.dashboard_secure_connection), style = MaterialTheme.typography.labelMedium, color = Color.White)
+                        Text(
+                            stringResource(R.string.dashboard_secure_connection),
+                            style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, lineHeight = 13.sp),
+                            color = Color.White,
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                        )
                     }
                 }
                 Text("❮❮", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
