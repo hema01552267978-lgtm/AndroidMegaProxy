@@ -327,20 +327,20 @@ internal fun MainScreen(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
     LaunchedEffect(connection, writeStatus, subscriptionRevision) {
-        if (writeStatus.pending == 0) {
-            val saved = withContext(ConfigIoDispatcher) { operationResult {
-                RefreshedMainConfig(systemVpnStatus, store.sortedProfiles(), store.activeProfileId(),
-                    store.connectionProfileId(), store.hasPendingReconnect(), store.globalConnectionSettings())
-            } }.getOrElse {
-                error = activity.uiText(R.string.error_config_storage)
-                return@LaunchedEffect
-            }
-            profiles = saved.profiles
-            activeProfileId = saved.activeProfileId
-            connectionProfileId = saved.connectionProfileId
-            globalSettings = saved.globalSettings
-            pendingReconnect = saved.pendingReconnect
+        // Render persisted configuration even while an ordered write is pending.
+        // The write-status key triggers another refresh when that queue advances.
+        val saved = withContext(ConfigIoDispatcher) { operationResult {
+            RefreshedMainConfig(systemVpnStatus, store.sortedProfiles(), store.activeProfileId(),
+                store.connectionProfileId(), store.hasPendingReconnect(), store.globalConnectionSettings())
+        } }.getOrElse {
+            error = activity.uiText(R.string.error_config_storage)
+            return@LaunchedEffect
         }
+        profiles = saved.profiles
+        activeProfileId = saved.activeProfileId
+        connectionProfileId = saved.connectionProfileId
+        globalSettings = saved.globalSettings
+        pendingReconnect = saved.pendingReconnect
     }
     LaunchedEffect(lifecycleOwner, connection) {
         if (connection != VpnConnectionState.CONNECTED) {
