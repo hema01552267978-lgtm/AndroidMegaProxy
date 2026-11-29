@@ -65,7 +65,11 @@ func injectSSHPayload(ctx context.Context, conn net.Conn, c config, reporter Rep
 	stopCancellation := context.AfterFunc(ctx, func() { _ = conn.Close() })
 	defer stopCancellation()
 	if len(c.SSHPayload) > 16*1024 { return nil, errors.New("SSH payload exceeds 16 KiB") }
-	payload := expandSSHPayload(c.SSHPayload, c.Host, c.Port)
+	targetHost := strings.TrimSpace(c.SSHPayloadTargetHost)
+	if targetHost == "" { targetHost = c.Host }
+	targetPort := c.SSHPayloadTargetPort
+	if targetPort == 0 { targetPort = c.Port }
+	payload := expandSSHPayload(c.SSHPayload, targetHost, targetPort)
 	deadline := time.Now().Add(12*time.Second)
 	if d, ok := ctx.Deadline(); ok && d.Before(deadline) { deadline = d }
 	if err := conn.SetDeadline(deadline); err != nil { return nil, err }
