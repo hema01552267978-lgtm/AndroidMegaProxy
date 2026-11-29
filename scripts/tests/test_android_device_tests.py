@@ -115,7 +115,7 @@ class InstrumentationResultTest(unittest.TestCase):
             return next(states) if args == ("dumpsys", "connectivity") else ""
 
         with (
-            patch.object(m.time, "monotonic", side_effect=[0, 36]),
+            patch.object(m.time, "monotonic", side_effect=[0, 0, 36]),
             patch.object(m.time, "sleep"),
         ):
             m.prepare_emulator(response, 26)
