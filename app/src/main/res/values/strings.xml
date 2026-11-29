@@ -647,4 +647,4 @@
     <string name="dashboard_rate">Rate</string>
     <string name="dashboard_developer_contact">Contact developer</string>
     <string name="dashboard_diagnostic_log">Diagnostic log</string>
-</resources>
+    <string name="ssh_payload_title">SSH Payload</string>\n    <string name="ssh_payload_help">Optional request sent before the SSH handshake. Supports [method], [host], [port], [host_port], [protocol], [crlf], [cr], [lf], [lfcr], [ssh], and [ua]. Leave empty for a direct SSH connection.</string>\n    <string name="ssh_payload_direct_title">Direct / Dropbear mode</string>\n    <string name="ssh_payload_direct_help">Send the payload and skip the HTTP 200 response check.</string>\n    <string name="validation_ssh_payload">SSH Payload is invalid or exceeds 16 KiB.</string>\n</resources>
