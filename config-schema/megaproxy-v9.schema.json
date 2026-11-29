@@ -182,6 +182,17 @@
             "TERMIUS_ANDROID"
           ]
         },
+        "sshPayload": {
+          "type": "string",
+          "maxLength": 16384,
+          "description": "Optional SSH pre-handshake payload template. Supports [method], [host], [port], [host_port], [protocol], [ssh], [crlf], [cr], [lf], [lfcr], [ua], [split], and [delay_split]."
+        },
+        "sshPayloadMode": {
+          "type": "string",
+          "enum": ["HTTP", "DIRECT"],
+          "default": "HTTP",
+          "description": "HTTP requires a successful 200 response; DIRECT sends the payload and skips response parsing."
+        },
         "trustedHostKey": {
           "type": "string",
           "maxLength": 256
