@@ -523,7 +523,7 @@ def prepare_emulator(shell, api):
             return
         if time.monotonic() >= deadline:
             raise RuntimeError(
-                "Disposable emulator has no validated default Wi-Fi network"
+                "Disposable emulator has no default Wi-Fi network with Internet capability"
             )
         time.sleep(0.1)
 
