@@ -410,6 +410,28 @@ internal fun ProfileEditorScreen(activity: Activity, profileId: String?, onBack:
                     )
                   }
                   item {
+                    OutlinedTextField(
+                      value = config.sshPayloadTargetHost,
+                      onValueChange = { value -> acceptText(value, 253) { updateConfig(config.copy(sshPayloadTargetHost = it)) } },
+                      label = { FieldLabel(stringResource(R.string.ssh_payload_target_host)) },
+                      supportingText = { Text(stringResource(R.string.ssh_payload_target_host_help)) },
+                      singleLine = true, modifier = Modifier.fillMaxWidth().revealOnKeyboard(),
+                    )
+                  }
+                  item {
+                    IntegerInputField(
+                      config.sshPayloadTargetPort.toString(),
+                      { value -> if (value.length <= 5 && value.all(Char::isDigit)) {
+                        val parsed = value.toIntOrNull()
+                        if (parsed != null && parsed in 0..65535) updateConfig(config.copy(sshPayloadTargetPort = parsed))
+                      } },
+                      0..65535,
+                      stringResource(R.string.ssh_payload_target_port),
+                      onValidValue = { updateConfig(config.copy(sshPayloadTargetPort = it)) },
+                      modifier = Modifier.fillMaxWidth(),
+                    )
+                  }
+                  item {
                     SettingSwitchRow(
                       config.sshPayloadMode == "DIRECT",
                       stringResource(R.string.ssh_payload_direct_title),
