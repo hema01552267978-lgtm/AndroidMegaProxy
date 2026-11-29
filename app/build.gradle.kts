@@ -182,41 +182,6 @@ dependencies {
 }
 
 
-/*
- * Android resource names are ASCII-only. Copy the supplied artwork to a generated
- * drawable with a valid name, temporarily taking the original out of res while
- * AAPT scans the source tree. Restore the original path after the Gradle build.
- */
-val elmalo3nBackgroundSource = layout.projectDirectory.file(
-    "src/main/res/drawable-xxhdpi/حارس القدس تحت الراية الفلسطينية.png",
-).asFile
-val elmalo3nGeneratedResources = layout.buildDirectory.dir("generated/res/elmalo3n")
-val elmalo3nGeneratedDrawable = elmalo3nGeneratedResources.get()
-    .file("drawable-xxhdpi/elmalo3n_background.png").asFile
-
-val prepareElmalo3nBackground = tasks.register("prepareElmalo3nBackground") {
-    doLast {
-        if (!elmalo3nBackgroundSource.exists()) {
-            throw GradleException("The ELMALOO3N background image is missing: ${elmalo3nBackgroundSource.path}")
-        }
-        elmalo3nGeneratedDrawable.parentFile.mkdirs()
-        elmalo3nBackgroundSource.copyTo(elmalo3nGeneratedDrawable, overwrite = true)
-        if (!elmalo3nBackgroundSource.delete()) {
-            throw GradleException("Could not stage the Arabic-named ELMALOO3N background image")
-        }
-    }
-}
-
-android.sourceSets.getByName("main").res.srcDir(elmalo3nGeneratedResources)
-tasks.named("preBuild").configure {
-    dependsOn(prepareElmalo3nBackground)
-}
-
-gradle.buildFinished {
-    if (!elmalo3nBackgroundSource.exists() && elmalo3nGeneratedDrawable.exists()) {
-        elmalo3nGeneratedDrawable.copyTo(elmalo3nBackgroundSource, overwrite = true)
-    }
-}
 
 // fwcd.kotlin does not understand Android Gradle Plugin variants reliably. Its language server
 // invokes the repository's kls-classpath script, which uses this task to expose the same classpath
