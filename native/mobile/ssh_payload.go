@@ -62,6 +62,8 @@ func writePayloadParts(ctx context.Context, conn net.Conn, payload string) error
 
 func injectSSHPayload(ctx context.Context, conn net.Conn, c config, reporter Reporter) (net.Conn, error) {
 	if c.SSHPayload == "" { return conn, nil }
+	stopCancellation := context.AfterFunc(ctx, func() { _ = conn.Close() })
+	defer stopCancellation()
 	if len(c.SSHPayload) > 16*1024 { return nil, errors.New("SSH payload exceeds 16 KiB") }
 	payload := expandSSHPayload(c.SSHPayload, c.Host, c.Port)
 	deadline := time.Now().Add(12*time.Second)
@@ -75,15 +77,17 @@ func injectSSHPayload(ctx context.Context, conn net.Conn, c config, reporter Rep
 	}
 	reader := bufio.NewReaderSize(conn, 4096)
 	total := 0
-	status, err := reader.ReadString('\n')
-	total += len(status)
+	statusBytes, err := reader.ReadSlice('\n')
+	total += len(statusBytes)
 	if err != nil { return nil, fmt.Errorf("read SSH payload proxy response: %w", err) }
-	if len(status) > 4096 || !strings.HasPrefix(status, "HTTP/") { return nil, errors.New("SSH payload proxy returned an invalid HTTP status line") }
+	status := string(statusBytes)
+	if !strings.HasPrefix(status, "HTTP/") { return nil, errors.New("SSH payload proxy returned an invalid HTTP status line") }
 	fields := strings.Fields(status)
 	if len(fields) < 2 || fields[1] != "200" { return nil, fmt.Errorf("SSH payload proxy rejected CONNECT: %s", strings.TrimSpace(status)) }
 	for {
-		line, readErr := reader.ReadString('\n')
-		total += len(line)
+		lineBytes, readErr := reader.ReadSlice('\n')
+		line := string(lineBytes)
+		total += len(lineBytes)
 		if total > maxSSHPayloadResponse { return nil, errors.New("SSH payload proxy response headers exceed 64 KiB") }
 		if readErr != nil { return nil, fmt.Errorf("read SSH payload proxy headers: %w", readErr) }
 		if line == "\r\n" || line == "\n" { break }
