@@ -71,6 +71,8 @@ data class ProxyConfig(
     val sshAuthMode: SshAuthMode = SshAuthMode.AUTO,
     val sshPayload: String = "",
     val sshPayloadMode: String = "HTTP",
+    val sshPayloadTargetHost: String = "",
+    val sshPayloadTargetPort: Int = 0,
     val sshKeepaliveSeconds: Int = 30,
     val sshMaxChannels: Int = 32,
     val sshRotationMinutes: Int = 0,
@@ -124,6 +126,8 @@ data class ProxyConfig(
         type.isSsh && username.isBlank() -> R.string.validation_ssh_username
         sshPayload.length > 16 * 1024 -> R.string.validation_ssh_payload
         sshPayloadMode !in setOf("HTTP", "DIRECT") -> R.string.validation_ssh_payload
+        sshPayloadTargetHost.isNotBlank() && !validProxyHost(sshPayloadTargetHost.trim()) -> R.string.validation_ssh_payload
+        sshPayloadTargetPort !in 0..65535 -> R.string.validation_ssh_payload
         type == ProxyType.SOCKS5 && ((username.isEmpty() != password.isEmpty()) ||
             username.toByteArray(Charsets.UTF_8).size > 255 || password.toByteArray(Charsets.UTF_8).size > 255) -> R.string.validation_socks5_auth
         type.hasJump && jumpHost.isBlank() -> R.string.validation_jump_host
