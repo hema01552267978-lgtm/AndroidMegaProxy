@@ -32,7 +32,7 @@ class KeystoreProcessDeviceTest : DeviceTestBase() {
         // The redesigned dashboard labels the primary action "Connect now".
         val labels = when (id) {
             R.string.connect -> listOf(text(R.string.dashboard_connect_now), text(id))
-            R.string.disconnect -> listOf(text(R.string.reconnect_now), text(id))
+            R.string.disconnect -> listOf(text(R.string.reconnect), text(R.string.reconnect_now), text(id))
             else -> listOf(text(id))
         }
         fun target(label: String) = hasText(label) and hasClickAction() and
