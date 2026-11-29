@@ -986,10 +986,10 @@ private fun NeonBrandHeader(
         Text("👑", color = Color(0xFFFFC83D), style = MaterialTheme.typography.headlineLarge.copy(fontSize = if (compact) 40.sp else 48.sp,
             shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFFB300), blurRadius = 18f)))
         Text(
-            "✹⃝🇵🇸⃝ ELMALOO3N ✯",
+            "✹⃝𝑰🇵🇸⃝𝑬𝑳M𝑨𝑳oo3n✯",
             color = Color.White,
             style = MaterialTheme.typography.headlineMedium.copy(
-                fontSize = if (compact) 24.sp else 29.sp, letterSpacing = 0.6.sp,
+                fontSize = if (compact) 19.sp else 25.sp, letterSpacing = 0.2.sp,
                 shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFF2638), blurRadius = 18f),
             ),
             textAlign = TextAlign.Center,
