@@ -1136,7 +1136,6 @@ private fun NeonInfoCard(
 }
 
 @Composable
-@Composable
 private fun GoldConfigField(
     value: String,
     label: String,
@@ -1171,6 +1170,7 @@ private fun GoldConfigField(
     )
 }
 
+@Composable
 private fun NeonActionTile(
     emoji: String,
     title: String,
