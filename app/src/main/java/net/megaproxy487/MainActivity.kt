@@ -663,6 +663,28 @@ internal fun MainScreen(
                     }
                 }
             }
+            Row(
+                modifier = Modifier.fillMaxWidth().clickable(
+                    role = androidx.compose.ui.semantics.Role.Button, onClick = onOpenSplitTunnel,
+                ).heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 4.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                val secondary = Color(0xFFE5D4AD)
+                Icon(Icons.AutoMirrored.Outlined.AltRoute, contentDescription = null, tint = Color(0xFFFFD36A))
+                AdaptiveLabelRow(
+                    modifier = Modifier.weight(1f), minimumInlineWidth = 220.dp,
+                    label = { Text(stringResource(R.string.vpn_apps), it, style = MaterialTheme.typography.titleSmall) },
+                    trailing = {
+                        Text(
+                            if (globalSettings.routeAllApps) stringResource(R.string.vpn_apps_all)
+                            else stringResource(R.string.vpn_apps_selected, globalSettings.selectedPackages.size),
+                            style = MaterialTheme.typography.bodyMedium, color = secondary,
+                        )
+                    },
+                )
+                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = secondary)
+            }
             Card(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(22.dp),
@@ -759,28 +781,6 @@ internal fun MainScreen(
                         Text("حفظ الكونفيج", color = Color(0xFFFFD36A))
                     }
                 }
-            }
-            Row(
-                modifier = Modifier.fillMaxWidth().clickable(
-                    role = androidx.compose.ui.semantics.Role.Button, onClick = onOpenSplitTunnel,
-                ).heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                val secondary = Color(0xFFE5D4AD)
-                Icon(Icons.AutoMirrored.Outlined.AltRoute, contentDescription = null, tint = Color(0xFFFFD36A))
-                AdaptiveLabelRow(
-                    modifier = Modifier.weight(1f), minimumInlineWidth = 220.dp,
-                    label = { Text(stringResource(R.string.vpn_apps), it, style = MaterialTheme.typography.titleSmall) },
-                    trailing = {
-                        Text(
-                            if (globalSettings.routeAllApps) stringResource(R.string.vpn_apps_all)
-                            else stringResource(R.string.vpn_apps_selected, globalSettings.selectedPackages.size),
-                            style = MaterialTheme.typography.bodyMedium, color = secondary,
-                        )
-                    },
-                )
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = secondary)
             }
             if (connection == VpnConnectionState.DISCONNECTED && activeProfileError != null) {
                 Card(
