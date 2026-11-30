@@ -435,7 +435,7 @@ internal fun MainScreen(
                 )
                 Column(
                 Modifier.widthIn(max = 720.dp).fillMaxWidth().fillMaxHeight().verticalScroll(rememberScrollState())
-                    .background(Brush.radialGradient(colors = listOf(Color(0x88260B10), Color(0x990B0507), Color(0xAA020202)), radius = 1100f))
+                    .background(Brush.radialGradient(colors = listOf(Color(0x88745A22), Color(0x990B0904), Color(0xCC020201)), radius = 1100f))
                     .padding(horizontal = if (compactLayout) 10.dp else 16.dp, vertical = 7.dp)
                     .padding(vertical = if (compactLayout) 7.dp else 9.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
@@ -461,7 +461,7 @@ internal fun MainScreen(
                     title = stringResource(R.string.dashboard_connection_status),
                     value = statusLabel,
                     icon = if (connected) "✓" else "⛓",
-                    accent = if (connected) Color(0xFF00E676) else Color(0xFFFF2638),
+                    accent = if (connected) Color(0xFF00E676) else Color(0xFFE5B84B),
                     modifier = Modifier.weight(1f),
                 )
                 NeonInfoCard(
@@ -471,7 +471,7 @@ internal fun MainScreen(
                             (it.downloadBytesPerSecond + it.uploadBytesPerSecond) * 8.0 / 1_000_000.0)
                     } ?: "0.00 Mbps",
                     icon = "⚡",
-                    accent = Color(0xFF00B8FF),
+                    accent = Color(0xFFFFD36A),
                     modifier = Modifier.weight(1f),
                 )
             }
@@ -479,7 +479,7 @@ internal fun MainScreen(
                 Text(
                     if (lockdown) activity.uiText(R.string.always_on_lockdown) else activity.uiText(R.string.always_on_badge),
                     style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFFFB7C0),
+                    color = Color(0xFFFFE6A3),
                 )
             }
             if (connected && transportProtocol != VpnTransportProtocol.UNKNOWN) {
@@ -491,7 +491,7 @@ internal fun MainScreen(
                     VpnTransportProtocol.SSH_MULTIPLEXED -> stringResource(R.string.transport_ssh_multiplexed)
                     VpnTransportProtocol.UNKNOWN -> ""
                 }
-                Text(transportLabel, style = MaterialTheme.typography.bodySmall, color = Color(0xFFFFAAB5))
+                Text(transportLabel, style = MaterialTheme.typography.bodySmall, color = Color(0xFFE9C978))
             }
             if (http3Fallback) {
                 Text(stringResource(R.string.http3_fallback_warning), color = MaterialTheme.colorScheme.tertiary,
@@ -519,13 +519,13 @@ internal fun MainScreen(
             val actualProfile = profiles.firstOrNull { it.id == runtimeProfileId }
             val activeProfileError = globalSettings.applyTo(activeProfile.config).profileValidationError()?.let { activity.uiText(it) }
             // Keep the active-profile selector inside the same black/red visual system.
-            val profileColor = Color(0xFF090909)
+            val profileColor = Color(0xFF100D06)
             val onProfileColor = Color.White
             Box(Modifier.fillMaxWidth()) {
                 Card(
                     Modifier.fillMaxWidth().clickable { profileMenuExpanded = true },
                     shape = RoundedCornerShape(18.dp),
-                    border = BorderStroke(1.5.dp, Color(0xFFFF4055)),
+                    border = BorderStroke(1.5.dp, Color(0xFFFFC857)),
                     elevation = CardDefaults.cardElevation(defaultElevation = 9.dp),
                     colors = CardDefaults.cardColors(
                         containerColor = profileColor,
@@ -635,7 +635,7 @@ internal fun MainScreen(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.SpaceEvenly,
             ) {
-                Text("❯❯", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
+                Text("❯❯", color = Color(0xFFE5B84B), style = MaterialTheme.typography.headlineLarge)
                 Button(
                     shape = androidx.compose.foundation.shape.CircleShape,
                     onClick = {
@@ -655,7 +655,7 @@ internal fun MainScreen(
                         disabledContainerColor = Color(0xFF65121B), disabledContentColor = Color.LightGray,
                     ),
                     contentPadding = PaddingValues(0.dp),
-                    border = BorderStroke(3.dp, Color(0xFFFF6673)),
+                    border = BorderStroke(3.dp, Color(0xFFFFD36A)),
                     elevation = androidx.compose.material3.ButtonDefaults.buttonElevation(defaultElevation = 18.dp, pressedElevation = 3.dp),
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
@@ -684,7 +684,7 @@ internal fun MainScreen(
                         )
                     }
                 }
-                Text("❮❮", color = Color(0xFFFF2638), style = MaterialTheme.typography.headlineLarge)
+                Text("❮❮", color = Color(0xFFE5B84B), style = MaterialTheme.typography.headlineLarge)
             }
             val liveSession = VpnRuntimeState.session.value
             var elapsedSeconds by remember(liveSession) { mutableStateOf(
@@ -708,7 +708,7 @@ internal fun MainScreen(
                 modifier = Modifier.fillMaxWidth(),
                 shape = RoundedCornerShape(18.dp),
                 colors = CardDefaults.cardColors(containerColor = Color(0xF0060606)),
-                border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+                border = BorderStroke(1.5.dp, Color(0xFFE5B84B)),
                 elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
             ) {
                 Row(
@@ -721,28 +721,28 @@ internal fun MainScreen(
                             style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
                             textAlign = TextAlign.Center, maxLines = 2)
                         Text(String.format(java.util.Locale.US, "%.2f MB", usedBytes / 1048576.0),
-                            color = Color(0xFFFFC928), style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactLayout) 12.sp else 16.sp),
+                            color = Color(0xFFFFD36A), style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactLayout) 12.sp else 16.sp),
                             maxLines = 1)
                     }
-                    Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66FF2638)))
+                    Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66D6A84B)))
                     Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-                        Text("◷", color = Color(0xFF00D9F5), style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
+                        Text("◷", color = Color(0xFFFFD36A), style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
                         Text(stringResource(R.string.dashboard_session_duration), color = Color.White,
                             style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
                             textAlign = TextAlign.Center, maxLines = 2)
                         Text(String.format(java.util.Locale.US, "%02d:%02d:%02d",
                             elapsedSeconds / 3600, (elapsedSeconds / 60) % 60, elapsedSeconds % 60),
-                            color = Color(0xFF00D9F5), style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactLayout) 12.sp else 16.sp),
+                            color = Color(0xFFFFD36A), style = MaterialTheme.typography.titleMedium.copy(fontSize = if (compactLayout) 12.sp else 16.sp),
                             maxLines = 1)
                     }
-                    Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66FF2638)))
+                    Box(Modifier.width(1.dp).height(62.dp).background(Color(0x66D6A84B)))
                     Column(Modifier.weight(1f).padding(horizontal = 1.dp), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text("🌐", style = MaterialTheme.typography.headlineMedium.copy(fontSize = if (compactLayout) 21.sp else 24.sp))
                         Text(stringResource(R.string.dashboard_current_server), color = Color.White,
                             style = MaterialTheme.typography.labelMedium.copy(fontSize = if (compactLayout) 10.sp else 12.sp),
                             textAlign = TextAlign.Center, maxLines = 2)
                         Text(if (connected) activeProfile.localizedName(activity) else stringResource(R.string.dashboard_not_connected),
-                            color = Color(0xFFD64CFF), style = MaterialTheme.typography.titleSmall.copy(fontSize = if (compactLayout) 11.sp else 14.sp),
+                            color = Color(0xFFE8C36A), style = MaterialTheme.typography.titleSmall.copy(fontSize = if (compactLayout) 11.sp else 14.sp),
                             textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -870,7 +870,7 @@ internal fun MainScreen(
                 colors = androidx.compose.material3.ButtonDefaults.filledTonalButtonColors(
                     containerColor = Color(0xFF101010), contentColor = Color.White,
                 ),
-                border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+                border = BorderStroke(1.5.dp, Color(0xFFE5B84B)),
             ) {
                 Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.SpaceEvenly) {
@@ -962,9 +962,9 @@ private fun NeonBrandHeader(
             Box {
                 Surface(
                     Modifier.clickable { menuExpanded = true },
-                    color = Color(0xFF090909),
+                    color = Color(0xFF100D06),
                     shape = RoundedCornerShape(50),
-                    border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+                    border = BorderStroke(1.5.dp, Color(0xFFE5B84B)),
                     shadowElevation = 8.dp,
                 ) {
                     Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.main_actions), tint = Color.White,
@@ -993,30 +993,30 @@ private fun NeonBrandHeader(
                 }
             }
             Spacer(Modifier.weight(1f))
-            Surface(Modifier.clickable(onClick = onSettings), color = Color(0xFF090909),
-                shape = RoundedCornerShape(50), border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+            Surface(Modifier.clickable(onClick = onSettings), color = Color(0xFF100D06),
+                shape = RoundedCornerShape(50), border = BorderStroke(1.5.dp, Color(0xFFE5B84B)),
                 shadowElevation = 8.dp) {
                 Text("⚙", color = Color.White, fontSize = 25.sp,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp))
             }
         }
-        Text("👑", color = Color(0xFFFFC83D), style = MaterialTheme.typography.headlineLarge.copy(fontSize = if (compact) 40.sp else 48.sp,
-            shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFFB300), blurRadius = 18f)))
+        Text("👑", color = Color(0xFFFFD36A), style = MaterialTheme.typography.headlineLarge.copy(fontSize = if (compact) 40.sp else 48.sp,
+            shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFD6A84B), blurRadius = 18f)))
         Text(
             "✹⃝𝑰🇵🇸⃝𝑬𝑳M𝑨𝑳oo3n✯",
             color = Color.White,
             style = MaterialTheme.typography.headlineMedium.copy(
                 fontSize = if (compact) 19.sp else 25.sp, letterSpacing = 0.2.sp,
-                shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFF2638), blurRadius = 18f),
+                shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFE5B84B), blurRadius = 18f),
             ),
             textAlign = TextAlign.Center,
             maxLines = 1,
             softWrap = false,
         )
         Surface(
-            color = Color(0xFFB90020),
+            color = Color(0xFF6D4C12),
             shape = RoundedCornerShape(topStart = 18.dp, bottomEnd = 18.dp),
-            border = BorderStroke(2.dp, Color(0xFFFF6673)),
+            border = BorderStroke(2.dp, Color(0xFFFFD36A)),
             shadowElevation = 10.dp,
         ) {
             Text("V P N", color = Color.White,
@@ -1027,10 +1027,10 @@ private fun NeonBrandHeader(
                 modifier = Modifier.padding(horizontal = if (compact) 28.dp else 35.dp, vertical = 2.dp))
         }
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
-            Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFFF2638)))
+            Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFE5B84B)))
             Text(stringResource(R.string.dashboard_tagline), color = Color.White,
                 style = MaterialTheme.typography.titleMedium, textAlign = TextAlign.Center)
-            Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFFF2638)))
+            Box(Modifier.weight(1f).height(1.dp).background(Color(0xFFE5B84B)))
         }
     }
 }
@@ -1046,8 +1046,8 @@ private fun NeonInfoCard(
     Card(
         modifier = modifier.heightIn(min = 86.dp),
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xEF050505)),
-        border = BorderStroke(1.5.dp, Color(0xFFFF2638)),
+        colors = CardDefaults.cardColors(containerColor = Color(0xEF090704)),
+        border = BorderStroke(1.5.dp, Color(0xFFE5B84B)),
         elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
     ) {
         Row(
@@ -1074,17 +1074,17 @@ private fun NeonActionTile(
     onClick: () -> Unit,
 ) {
     val accent = when (emoji) {
-        "🌐" -> Color(0xFF28C7F7)
-        "🛡️" -> Color(0xFFFFC247)
-        "⚡" -> Color(0xFFFF8055)
-        "🛠️" -> Color(0xFFC084FC)
-        "📤" -> Color(0xFFE879F9)
-        "📋" -> Color(0xFF60A5FA)
-        "⚙️" -> Color(0xFFB8C0CC)
-        "🧹" -> Color(0xFFFF4055)
-        "🔄" -> Color(0xFF28C7F7)
-        "⭐" -> Color(0xFFFFC247)
-        else -> Color(0xFFFF2638)
+        "🌐" -> Color(0xFFE6C36A)
+        "🛡️" -> Color(0xFFFFD36A)
+        "⚡" -> Color(0xFFD9AE55)
+        "🛠️" -> Color(0xFFE6C36A)
+        "📤" -> Color(0xFFE6C36A)
+        "📋" -> Color(0xFFFFD36A)
+        "⚙️" -> Color(0xFFD8C18A)
+        "🧹" -> Color(0xFFFFC857)
+        "🔄" -> Color(0xFFE6C36A)
+        "⭐" -> Color(0xFFFFD36A)
+        else -> Color(0xFFE5B84B)
     }
     Card(
         modifier = modifier
@@ -1120,7 +1120,7 @@ private fun NeonActionTile(
                 )
             },
         shape = RoundedCornerShape(20.dp),
-        colors = CardDefaults.cardColors(containerColor = when (emoji) { "🌐" -> Color(0xF20A1820); "🛡️" -> Color(0xF21B1609); "⚡" -> Color(0xF21D100B); "🛠️" -> Color(0xF2160F20); "📤" -> Color(0xF21B0D20); "📋" -> Color(0xF210151B); "⚙️" -> Color(0xF2141414); "⭐" -> Color(0xF21B1709); else -> Color(0xF2080808) }),
+        colors = CardDefaults.cardColors(containerColor = when (emoji) { "🌐" -> Color(0xF21B170B); "🛡️" -> Color(0xF21B1609); "⚡" -> Color(0xF21A1408); "🛠️" -> Color(0xF21A160B); "📤" -> Color(0xF21A160B); "📋" -> Color(0xF21A160B); "⚙️" -> Color(0xF214120B); "⭐" -> Color(0xF21B1709); else -> Color(0xF2080704) }),
         border = BorderStroke(1.5.dp, accent),
         elevation = CardDefaults.cardElevation(defaultElevation = 12.dp),
     ) {
