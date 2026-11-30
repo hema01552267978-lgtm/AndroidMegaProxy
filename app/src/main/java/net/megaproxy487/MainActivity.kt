@@ -747,6 +747,13 @@ internal fun MainScreen(
                     }
                 }
             }
+            NeonActionTile(
+                "📋",
+                stringResource(R.string.dashboard_diagnostic_log),
+                stringResource(R.string.dashboard_diagnostics),
+                Modifier.fillMaxWidth(),
+                horizontal = true,
+            ) { onOpenDiagnostics() }
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 NeonActionTile("🌐", stringResource(R.string.dashboard_server_settings), stringResource(R.string.dashboard_choose_server), Modifier.weight(1f), horizontal = screenWidth >= 400.dp) { onEditProfile(activeProfile.id) }
                 NeonActionTile("🛡️", stringResource(R.string.dashboard_ssh_settings), stringResource(R.string.dashboard_ssh_payload), Modifier.weight(1f), horizontal = screenWidth >= 400.dp) { onEditProfile(activeProfile.id) }
@@ -770,7 +777,6 @@ internal fun MainScreen(
                         activity.startActivity(Intent.createChooser(sendIntent, "مشاركة ELMALOO3N VPN"))
                     }.onFailure { error = activity.uiText(R.string.no_browser) }
                 }
-                NeonActionTile("📋", stringResource(R.string.dashboard_diagnostic_log), stringResource(R.string.dashboard_diagnostics), Modifier.weight(1f)) { onOpenDiagnostics() }
                 NeonActionTile("⚙️", stringResource(R.string.dashboard_settings), stringResource(R.string.dashboard_application), Modifier.weight(1f)) { onOpenSettings() }
                 NeonActionTile("⭐", stringResource(R.string.dashboard_rate), stringResource(R.string.dashboard_application), Modifier.weight(1f)) {
                     val marketUri = Uri.parse("market://details?id=${activity.packageName}")
