@@ -647,4 +647,12 @@
     <string name="dashboard_rate">Оценить</string>
     <string name="dashboard_developer_contact">Связаться с разработчиком</string>
     <string name="dashboard_diagnostic_log">Журнал диагностики</string>
+    <string name="ssh_payload_title">SSH Payload</string>
+    <string name="ssh_payload_help">Необязательный запрос перед рукопожатием SSH. Поддерживаются [method], [host], [port], [host_port], [protocol], [crlf], [cr], [lf], [lfcr], [ssh] и [ua]. Оставьте поле пустым для прямого SSH-подключения.</string>
+    <string name="ssh_payload_direct_title">Прямой режим / Dropbear</string>
+    <string name="ssh_payload_direct_help">Отправить Payload без проверки ответа HTTP 200.</string>
+    <string name="validation_ssh_payload">Недопустимый SSH Payload или превышен размер 16 КиБ.</string>
+    <string name="ssh_payload_target_host">Хост назначения Payload (необязательно)</string>
+    <string name="ssh_payload_target_host_help">Хост, указанный в запросе CONNECT. Оставьте пустым, чтобы использовать хост профиля.</string>
+    <string name="ssh_payload_target_port">Порт назначения Payload (0 = порт профиля)</string>
 </resources>
