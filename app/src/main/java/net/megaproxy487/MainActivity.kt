@@ -854,6 +854,28 @@ internal fun MainScreen(
                 }
                 Text("❮❮", color = Color(0xFFE5B84B), style = MaterialTheme.typography.headlineLarge)
             }
+            Surface(
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 42.dp)
+                    .clickable(
+                        enabled = connection != VpnConnectionState.CONNECTING,
+                        role = androidx.compose.ui.semantics.Role.Button,
+                        onClick = onOpenDiagnostics,
+                    ),
+                color = Color(0xF20A0804),
+                shape = RoundedCornerShape(14.dp),
+                border = BorderStroke(1.5.dp, Color(0xFFE5B84B)),
+                shadowElevation = 5.dp,
+            ) {
+                Row(
+                    Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 9.dp),
+                    horizontalArrangement = Arrangement.Center,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Text("▤", color = Color(0xFFFFD36A), style = MaterialTheme.typography.titleLarge)
+                    Spacer(Modifier.width(9.dp))
+                    Text("LOG  •  سجل الاتصال", color = Color(0xFFFFD36A), style = MaterialTheme.typography.titleSmall)
+                }
+            }
             val liveSession = VpnRuntimeState.session.value
             var elapsedSeconds by remember(liveSession) { mutableStateOf(
                 liveSession?.let { connectionDuration(it.elapsedMillis(SystemClock.elapsedRealtime())).seconds } ?: 0
