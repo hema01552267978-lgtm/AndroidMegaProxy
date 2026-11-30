@@ -61,9 +61,12 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ModalDrawerSheet
+import androidx.compose.material3.ModalNavigationDrawer
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -78,6 +81,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.setValue
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.background
@@ -302,6 +306,7 @@ internal fun MainScreen(
     val lockdown = runtimeLockdown || systemVpnStatus.lockdown
     val lifecycleOwner = LocalLifecycleOwner.current
     val scope = rememberCoroutineScope()
+    val drawerState = rememberDrawerState(initialValue = DrawerValue.Closed)
     DisposableEffect(lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->
             if (event == Lifecycle.Event.ON_RESUME) {
@@ -421,6 +426,36 @@ internal fun MainScreen(
         promptForKeys(profile.copy(config = globalSettings.applyTo(profile.config)), connect)
     }
 
+    ModalNavigationDrawer(
+        drawerState = drawerState,
+        drawerContent = {
+            ModalDrawerSheet(
+                modifier = Modifier.fillMaxHeight().widthIn(max = 320.dp),
+                drawerContainerColor = Color(0xFF100D06),
+                drawerContentColor = Color.White,
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(20.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Text("✹⃝𝑰🇵🇸⃝𝑬𝑳M𝑨𝑳oo3n✯", color = Color(0xFFFFD36A), style = MaterialTheme.typography.titleLarge)
+                    Text("القائمة الرئيسية", color = Color(0xFFE7D7B1), style = MaterialTheme.typography.bodySmall)
+                    Text("سجل الاتصال و LOG", color = Color.White, modifier = Modifier.fillMaxWidth().clickable {
+                        scope.launch { drawerState.close() }; onOpenDiagnostics()
+                    }.padding(vertical = 13.dp))
+                    Text("الإعدادات", color = Color.White, modifier = Modifier.fillMaxWidth().clickable {
+                        scope.launch { drawerState.close() }; onOpenSettings()
+                    }.padding(vertical = 13.dp))
+                    Text("إعدادات التطبيقات", color = Color.White, modifier = Modifier.fillMaxWidth().clickable {
+                        scope.launch { drawerState.close() }; onOpenSplitTunnel()
+                    }.padding(vertical = 13.dp))
+                    Text("إخفاء التطبيق", color = Color.White, modifier = Modifier.fillMaxWidth().clickable {
+                        scope.launch { drawerState.close() }; onOpenVisibility()
+                    }.padding(vertical = 13.dp))
+                }
+            }
+        },
+    ) {
     Scaffold(
         topBar = {},
         contentWindowInsets = WindowInsets.safeDrawing,
@@ -444,7 +479,7 @@ internal fun MainScreen(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(if (compactLayout) 7.dp else 9.dp),
             ) {
-            NeonBrandHeader(onDiagnostics = onOpenDiagnostics, onVisibility = onOpenVisibility, onSettings = onOpenSettings, diagnosticsEnabled = connection != VpnConnectionState.CONNECTING, compact = screenWidth < 360.dp)
+            NeonBrandHeader(onMenu = { scope.launch { drawerState.open() } }, onSettings = onOpenSettings, compact = screenWidth < 360.dp)
             SaveStatusBanner()
             error?.let {
                 Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(top = 8.dp))
@@ -958,6 +993,7 @@ internal fun MainScreen(
             }
         }
     }
+    }
     if (showCrashReport) {
         AlertDialog(
             onDismissRequest = {},            title = { DialogTitle(stringResource(R.string.unexpected_stop_title)) },
@@ -1016,13 +1052,10 @@ internal fun MainScreen(
 
 @Composable
 private fun NeonBrandHeader(
-    onDiagnostics: () -> Unit,
-    onVisibility: () -> Unit,
+    onMenu: () -> Unit,
     onSettings: () -> Unit,
-    diagnosticsEnabled: Boolean,
     compact: Boolean = false,
 ) {
-    var menuExpanded by remember { mutableStateOf(false) }
     Column(
         modifier = Modifier.fillMaxWidth().padding(top = 2.dp, bottom = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1030,44 +1063,21 @@ private fun NeonBrandHeader(
     ) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.SpaceBetween) {
-            Box {
-                Surface(
-                    Modifier.clickable { menuExpanded = true },
-                    color = Color(0xFF100D06),
-                    shape = RoundedCornerShape(50),
-                    border = BorderStroke(1.5.dp, Color(0xFFE5B84B)),
-                    shadowElevation = 8.dp,
-                ) {
-                    Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.main_actions), tint = Color(0xFFFFD36A),
-                        modifier = Modifier.padding(10.dp))
-                }
-                DropdownMenu(
-                    expanded = menuExpanded,
-                    onDismissRequest = { menuExpanded = false },
-                ) {
-                    DropdownMenuItem(
-                        modifier = Modifier.testTag("dashboard-menu-diagnostics"),
-                        text = { Text(stringResource(R.string.diagnostics)) },
-                        enabled = diagnosticsEnabled,
-                        onClick = { menuExpanded = false; onDiagnostics() },
-                    )
-                    DropdownMenuItem(
-                        modifier = Modifier.testTag("dashboard-menu-visibility"),
-                        text = { Text(stringResource(R.string.visibility)) },
-                        onClick = { menuExpanded = false; onVisibility() },
-                    )
-                    DropdownMenuItem(
-                        modifier = Modifier.testTag("dashboard-menu-settings"),
-                        text = { Text(stringResource(R.string.settings)) },
-                        onClick = { menuExpanded = false; onSettings() },
-                    )
-                }
+            Surface(
+                Modifier.clickable(onClick = onMenu),
+                color = Color(0xFF100D06),
+                shape = RoundedCornerShape(50),
+                border = BorderStroke(1.5.dp, Color(0xFFE5B84B)),
+                shadowElevation = 8.dp,
+            ) {
+                Icon(Icons.Filled.Menu, contentDescription = "القائمة الجانبية", tint = Color(0xFFFFD36A),
+                    modifier = Modifier.padding(10.dp))
             }
             Spacer(Modifier.weight(1f))
             Surface(Modifier.clickable(onClick = onSettings), color = Color(0xFF100D06),
                 shape = RoundedCornerShape(50), border = BorderStroke(1.5.dp, Color(0xFFE5B84B)),
                 shadowElevation = 8.dp) {
-                Text("⚙", color = Color.White, fontSize = 25.sp,
+                Text("⚙", color = Color(0xFFFFD36A), fontSize = 25.sp,
                     modifier = Modifier.padding(horizontal = 12.dp, vertical = 5.dp))
             }
         }
@@ -1093,7 +1103,7 @@ private fun NeonBrandHeader(
             Text("V P N", color = Color.White,
                 style = MaterialTheme.typography.titleLarge.copy(
                     letterSpacing = 6.sp,
-                    shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFFA0AA), blurRadius = 8f),
+                    shadow = androidx.compose.ui.graphics.Shadow(Color(0xFFFFD36A), blurRadius = 8f),
                 ),
                 modifier = Modifier.padding(horizontal = if (compact) 28.dp else 35.dp, vertical = 2.dp))
         }
