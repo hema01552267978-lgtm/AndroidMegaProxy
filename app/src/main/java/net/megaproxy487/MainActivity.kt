@@ -775,28 +775,6 @@ internal fun MainScreen(
                 )
                 Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = secondary)
             }
-            Row(
-                modifier = Modifier.fillMaxWidth().clickable(
-                    role = androidx.compose.ui.semantics.Role.Button, onClick = onOpenSplitTunnel,
-                ).heightIn(min = 48.dp).padding(horizontal = 12.dp, vertical = 4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-            ) {
-                val secondary = MaterialTheme.colorScheme.onSurfaceVariant
-                Icon(Icons.AutoMirrored.Outlined.AltRoute, contentDescription = null, tint = secondary)
-                AdaptiveLabelRow(
-                    modifier = Modifier.weight(1f), minimumInlineWidth = 220.dp,
-                    label = { Text(stringResource(R.string.vpn_apps), it, style = MaterialTheme.typography.titleSmall) },
-                    trailing = {
-                        Text(
-                            if (globalSettings.routeAllApps) stringResource(R.string.vpn_apps_all)
-                            else stringResource(R.string.vpn_apps_selected, globalSettings.selectedPackages.size),
-                            style = MaterialTheme.typography.bodyMedium, color = secondary,
-                        )
-                    },
-                )
-                Icon(Icons.AutoMirrored.Filled.KeyboardArrowRight, contentDescription = null, tint = secondary)
-            }
             if (connection == VpnConnectionState.DISCONNECTED && activeProfileError != null) {
                 Card(
                     colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.errorContainer),
