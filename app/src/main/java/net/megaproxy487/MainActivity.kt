@@ -46,7 +46,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.automirrored.outlined.AltRoute
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
+import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material3.IconButton
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.ArrowDropDown
@@ -866,48 +866,7 @@ internal fun MainScreen(
                 Modifier.fillMaxWidth(),
                 horizontal = true,
             ) { onOpenDiagnostics() }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NeonActionTile("🌐", stringResource(R.string.dashboard_server_settings), stringResource(R.string.dashboard_choose_server), Modifier.weight(1f), horizontal = screenWidth >= 400.dp) { onEditProfile(activeProfile.id) }
-                NeonActionTile("🛡️", stringResource(R.string.dashboard_ssh_settings), stringResource(R.string.dashboard_ssh_payload), Modifier.weight(1f), horizontal = screenWidth >= 400.dp) { onEditProfile(activeProfile.id) }
-            }
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                NeonActionTile("⚡", stringResource(R.string.dashboard_payload_settings), stringResource(R.string.dashboard_custom_payload), Modifier.weight(1f), horizontal = screenWidth >= 400.dp) { onEditProfile(activeProfile.id) }
-                NeonActionTile("🛠️", stringResource(R.string.dashboard_advanced_settings), stringResource(R.string.dashboard_dns_more), Modifier.weight(1f), horizontal = screenWidth >= 400.dp) { onOpenSettings() }
-            }
-            FlowRow(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalArrangement = Arrangement.spacedBy(8.dp),
-                verticalArrangement = Arrangement.spacedBy(8.dp),
-                maxItemsInEachRow = if (screenWidth < 520.dp) 2 else 4,
-            ) {
-                NeonActionTile("📤", stringResource(R.string.dashboard_share), stringResource(R.string.dashboard_application), Modifier.weight(1f)) {
-                    runCatching {
-                        val sendIntent = Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, "ELMALOO3N VPN")
-                        }
-                        activity.startActivity(Intent.createChooser(sendIntent, "مشاركة ELMALOO3N VPN"))
-                    }.onFailure { error = activity.uiText(R.string.no_browser) }
-                }
-                NeonActionTile("⚙️", stringResource(R.string.dashboard_settings), stringResource(R.string.dashboard_application), Modifier.weight(1f)) { onOpenSettings() }
-                NeonActionTile("⭐", stringResource(R.string.dashboard_rate), stringResource(R.string.dashboard_application), Modifier.weight(1f)) {
-                    val marketUri = Uri.parse("market://details?id=${activity.packageName}")
-                    val webUri = Uri.parse("https://play.google.com/store/apps/details?id=${activity.packageName}")
-                    try {
-                        activity.startActivity(Intent(Intent.ACTION_VIEW, marketUri))
-                    } catch (_: ActivityNotFoundException) {
-                        try {
-                            activity.startActivity(Intent(Intent.ACTION_VIEW, webUri))
-                        } catch (_: ActivityNotFoundException) {
-                            error = activity.uiText(R.string.no_browser)
-                        } catch (_: SecurityException) {
-                            error = activity.uiText(R.string.no_browser)
-                        }
-                    } catch (_: SecurityException) {
-                        error = activity.uiText(R.string.no_browser)
-                    }
-                }
-            }
+
             if (connected) {
                 FilledTonalButton(shape = RoundedCornerShape(12.dp),
                     onClick = { withUnlockedKeys(actualProfile ?: activeProfile) { ProxyVpnService.reconnect(activity) } },
@@ -1079,7 +1038,7 @@ private fun NeonBrandHeader(
                     border = BorderStroke(1.5.dp, Color(0xFFE5B84B)),
                     shadowElevation = 8.dp,
                 ) {
-                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(R.string.main_actions), tint = Color.White,
+                    Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.main_actions), tint = Color(0xFFFFD36A),
                         modifier = Modifier.padding(10.dp))
                 }
                 DropdownMenu(
