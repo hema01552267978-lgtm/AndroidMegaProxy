@@ -61,6 +61,8 @@ import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedTextField
+import androidx.compose.material3.OutlinedTextFieldDefaults
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -96,6 +98,7 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.withLink
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
@@ -518,7 +521,7 @@ internal fun MainScreen(
             val activeProfile = profiles.firstOrNull { it.id == displayedProfileId } ?: profiles.first()
             val actualProfile = profiles.firstOrNull { it.id == runtimeProfileId }
             val activeProfileError = globalSettings.applyTo(activeProfile.config).profileValidationError()?.let { activity.uiText(it) }
-            // Keep the active-profile selector inside the same black/red visual system.
+            // Keep the active-profile selector inside the refined black-and-gold visual system.
             val profileColor = Color(0xFF100D06)
             val onProfileColor = Color.White
             Box(Modifier.fillMaxWidth()) {
@@ -591,6 +594,115 @@ internal fun MainScreen(
                                 )
                             }
                         }
+                    }
+                }
+            }
+            var connectionTypeExpanded by remember(activeProfile.id) { mutableStateOf(false) }
+            var inlinePort by remember(activeProfile.id) { mutableStateOf(activeProfile.config.port.toString()) }
+            fun updateInlineConfig(updated: net.megaproxy487.model.ProxyConfig) {
+                if (updated == activeProfile.config) return
+                profiles = profiles.map { if (it.id == activeProfile.id) it.copy(config = updated) else it }
+                ConfigWrites.submit("profile:${activeProfile.id}") {
+                    store.saveProfile(activeProfile.copy(config = updated))
+                    if (ProxyVpnService.isRunning && activeProfile.id == store.connectionProfileId()) {
+                        store.markPendingReconnect()
+                    }
+                }
+            }
+            Card(
+                modifier = Modifier.fillMaxWidth(),
+                shape = RoundedCornerShape(22.dp),
+                colors = CardDefaults.cardColors(containerColor = Color(0xF20A0804)),
+                border = BorderStroke(1.5.dp, Color(0xFFE5B84B)),
+                elevation = CardDefaults.cardElevation(defaultElevation = 10.dp),
+            ) {
+                Column(
+                    Modifier.fillMaxWidth().padding(12.dp),
+                    verticalArrangement = Arrangement.spacedBy(9.dp),
+                ) {
+                    Text("إعدادات الاتصال", color = Color(0xFFFFD978), style = MaterialTheme.typography.titleMedium)
+                    Box {
+                        GoldConfigField(
+                            value = activeProfile.config.type.title,
+                            label = "نوع الاتصال",
+                            modifier = Modifier.fillMaxWidth().clickable { connectionTypeExpanded = true },
+                            readOnly = true,
+                        )
+                        DropdownMenu(
+                            expanded = connectionTypeExpanded,
+                            onDismissRequest = { connectionTypeExpanded = false },
+                        ) {
+                            listOf(ProxyType.SSH, ProxyType.HTTPS, ProxyType.SOCKS5).forEach { type ->
+                                DropdownMenuItem(
+                                    text = { Text(type.title) },
+                                    onClick = {
+                                        updateInlineConfig(activeProfile.config.copy(type = type, port = type.defaultPort))
+                                        inlinePort = type.defaultPort.toString()
+                                        connectionTypeExpanded = false
+                                    },
+                                )
+                            }
+                        }
+                    }
+                    GoldConfigField(
+                        value = activeProfile.config.host,
+                        label = "Host / IP",
+                        modifier = Modifier.fillMaxWidth(),
+                        onValueChange = { updateInlineConfig(activeProfile.config.copy(host = it)) },
+                    )
+                    GoldConfigField(
+                        value = inlinePort,
+                        label = "المنفذ",
+                        modifier = Modifier.fillMaxWidth(),
+                        onValueChange = { value ->
+                            if (value.length <= 5 && value.all(Char::isDigit)) {
+                                inlinePort = value
+                                value.toIntOrNull()?.takeIf { it in 1..65535 }?.let {
+                                    updateInlineConfig(activeProfile.config.copy(port = it))
+                                }
+                            }
+                        },
+                    )
+                    GoldConfigField(
+                        value = activeProfile.config.username,
+                        label = "اسم المستخدم",
+                        modifier = Modifier.fillMaxWidth(),
+                        onValueChange = { updateInlineConfig(activeProfile.config.copy(username = it)) },
+                    )
+                    GoldConfigField(
+                        value = activeProfile.config.password,
+                        label = "كلمة المرور",
+                        modifier = Modifier.fillMaxWidth(),
+                        password = true,
+                        onValueChange = { updateInlineConfig(activeProfile.config.copy(password = it)) },
+                    )
+                    if (activeProfile.config.type.isSsh) {
+                        GoldConfigField(
+                            value = activeProfile.config.sshPayload,
+                            label = "Payload (اختياري)",
+                            modifier = Modifier.fillMaxWidth(),
+                            minLines = 3,
+                            onValueChange = { value ->
+                                if (value.length <= 16 * 1024) updateInlineConfig(activeProfile.config.copy(sshPayload = value))
+                            },
+                        )
+                        Text(
+                            "ملاحظة: SSH WS يحتاج دعم WebSocket Upgrade فعليًا؛ اختيار SSH هنا لا يفعّله تلقائيًا.",
+                            color = Color(0xFFE7D7B1),
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                    TextButton(
+                        onClick = {
+                            ConfigWrites.submit("profile:${activeProfile.id}") {
+                                store.saveProfile(activeProfile.copy(config = activeProfile.config.copy(
+                                    port = inlinePort.toIntOrNull()?.takeIf { it in 1..65535 } ?: activeProfile.config.port
+                                )))
+                            }
+                        },
+                        modifier = Modifier.align(Alignment.End),
+                    ) {
+                        Text("حفظ الكونفيج", color = Color(0xFFFFD36A))
                     }
                 }
             }
@@ -1065,6 +1177,41 @@ private fun NeonInfoCard(
 }
 
 @Composable
+@Composable
+private fun GoldConfigField(
+    value: String,
+    label: String,
+    modifier: Modifier = Modifier,
+    readOnly: Boolean = false,
+    password: Boolean = false,
+    minLines: Int = 1,
+    onValueChange: (String) -> Unit = {},
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        modifier = modifier,
+        readOnly = readOnly,
+        label = { Text(label) },
+        minLines = minLines,
+        maxLines = if (minLines > 1) 5 else 1,
+        singleLine = minLines == 1,
+        visualTransformation = if (password) PasswordVisualTransformation() else androidx.compose.ui.text.input.VisualTransformation.None,
+        shape = RoundedCornerShape(14.dp),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedBorderColor = Color(0xFFFFD36A),
+            unfocusedBorderColor = Color(0xFFB58B38),
+            focusedLabelColor = Color(0xFFFFD36A),
+            unfocusedLabelColor = Color(0xFFE4D4B0),
+            cursorColor = Color(0xFFFFD36A),
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+            focusedContainerColor = Color(0xFF080704),
+            unfocusedContainerColor = Color(0xFF080704),
+        ),
+    )
+}
+
 private fun NeonActionTile(
     emoji: String,
     title: String,
