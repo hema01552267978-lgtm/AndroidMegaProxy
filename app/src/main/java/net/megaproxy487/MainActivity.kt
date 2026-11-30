@@ -16,6 +16,7 @@ import androidx.lifecycle.lifecycleScope
 import androidx.activity.ComponentActivity
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.compose.BackHandler
 import androidx.activity.compose.setContent
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
@@ -384,16 +385,21 @@ internal fun MainScreen(
             }
         }
     }
-    val vpnPermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
-        scope.launch {
-            val status = withContext(net.megaproxy487.data.ConfigIoDispatcher) { readAlwaysOnVpnStatus(activity) }
-            systemVpnStatus = status
-            if (VpnService.prepare(activity) == null) {
-                if (!status.enabled) ProxyVpnService.start(activity) else error = null
-            } else if (status.hasOtherProvider) {
-                error = null
-                showAlwaysOnConflict = true
-            } else error = activity.uiText(R.string.vpn_permission_denied)
+    val vpnPermission = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) { result ->
+        if (result.resultCode != Activity.RESULT_OK) {
+            // A denied consent must never be interpreted as an already-granted VPN permission.
+            error = activity.uiText(R.string.vpn_permission_denied)
+        } else {
+            scope.launch {
+                val status = withContext(net.megaproxy487.data.ConfigIoDispatcher) { readAlwaysOnVpnStatus(activity) }
+                systemVpnStatus = status
+                if (VpnService.prepare(activity) == null) {
+                    if (!status.enabled) ProxyVpnService.start(activity) else error = null
+                } else if (status.hasOtherProvider) {
+                    error = null
+                    showAlwaysOnConflict = true
+                } else error = activity.uiText(R.string.vpn_permission_denied)
+            }
         }
     }
     val requestVpnAccess = {
@@ -458,13 +464,6 @@ internal fun MainScreen(
                         .clickable {
                             scope.launch { drawerState.close() }; onOpenSplitTunnel()
                         }.padding(vertical = 13.dp))
-                    Text(
-                        stringResource(R.string.vpn_apps_all),
-                        color = Color.White,
-                        modifier = Modifier.fillMaxWidth().clickable {
-                            scope.launch { drawerState.close() }; onOpenSplitTunnel()
-                        }.padding(vertical = 13.dp),
-                    )
                     Text("إخفاء التطبيق", color = Color.White, modifier = Modifier
                         .fillMaxWidth()
                         .testTag("dashboard-menu-visibility")
@@ -475,6 +474,9 @@ internal fun MainScreen(
             }
         },
     ) {
+    BackHandler(enabled = drawerState.isOpen) {
+        scope.launch { drawerState.close() }
+    }
     Scaffold(
         topBar = {},
         contentWindowInsets = WindowInsets.safeDrawing,
