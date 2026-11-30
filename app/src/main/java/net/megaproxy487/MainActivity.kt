@@ -458,6 +458,13 @@ internal fun MainScreen(
                         .clickable {
                             scope.launch { drawerState.close() }; onOpenSplitTunnel()
                         }.padding(vertical = 13.dp))
+                    Text(
+                        stringResource(R.string.vpn_apps_all),
+                        color = Color.White,
+                        modifier = Modifier.fillMaxWidth().clickable {
+                            scope.launch { drawerState.close() }; onOpenSplitTunnel()
+                        }.padding(vertical = 13.dp),
+                    )
                     Text("إخفاء التطبيق", color = Color.White, modifier = Modifier
                         .fillMaxWidth()
                         .testTag("dashboard-menu-visibility")
@@ -1082,7 +1089,7 @@ private fun NeonBrandHeader(
                 border = BorderStroke(1.5.dp, Color(0xFFE5B84B)),
                 shadowElevation = 8.dp,
             ) {
-                Icon(Icons.Filled.Menu, contentDescription = "القائمة الجانبية", tint = Color(0xFFFFD36A),
+                Icon(Icons.Filled.Menu, contentDescription = stringResource(R.string.main_actions), tint = Color(0xFFFFD36A),
                     modifier = Modifier.padding(10.dp))
             }
             Spacer(Modifier.weight(1f))
