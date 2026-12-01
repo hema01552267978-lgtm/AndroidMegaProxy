@@ -221,7 +221,7 @@ class MainScreenUiTest : MainUiTestBase() {
         screen()
         node(R.string.dashboard_connect_now).performScrollTo().performClick()
         compose.runOnIdle { shadowOf(activity).receiveResult(consent, android.app.Activity.RESULT_CANCELED, null) }
-        node(R.string.vpn_permission_denied).assertIsDisplayed()
+        node(R.string.vpn_permission_denied).performScrollTo().assertIsDisplayed()
         node(R.string.always_on_conflict_title).assertDoesNotExist()
         noCommand()
         assertFalse(store.isConnectionDesired())
