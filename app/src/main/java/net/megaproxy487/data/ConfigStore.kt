@@ -781,7 +781,7 @@ class ConfigStore(context: Context) {
             privateKeyPassphrase = phrase("privateKeyPassphrase", privateKey),
             sshProfile = enumValue(item.optString("sshProfile"), SshProfile.DEFAULT),
             sshPayload = item.optString("sshPayload").take(16 * 1024),
-            sshPayloadMode = item.optString("sshPayloadMode", "HTTP").takeIf { it in setOf("HTTP", "DIRECT") } ?: "HTTP",
+            sshPayloadMode = item.optString("sshPayloadMode", "HTTP").takeIf { it in setOf("HTTP", "DIRECT", "WEBSOCKET") } ?: "HTTP",
             sshPayloadTargetHost = item.optString("sshPayloadTargetHost").take(253),
             sshPayloadTargetPort = item.optInt("sshPayloadTargetPort", 0).coerceIn(0, 65535),
             trustedHostKey = item.optString("trustedHostKey"),
