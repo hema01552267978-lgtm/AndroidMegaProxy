@@ -651,6 +651,8 @@
     <string name="ssh_payload_help">Необязательный запрос перед рукопожатием SSH. Поддерживаются [method], [host], [port], [host_port], [protocol], [crlf], [cr], [lf], [lfcr], [ssh] и [ua]. Оставьте поле пустым для прямого SSH-подключения.</string>
     <string name="ssh_payload_direct_title">Прямой режим / Dropbear</string>
     <string name="ssh_payload_direct_help">Отправить Payload без проверки ответа HTTP 200.</string>
+    <string name="ssh_payload_websocket_title">SSH через WebSocket</string>
+    <string name="ssh_payload_websocket_help">Выполняет реальное WebSocket-обновление и передает SSH в двоичных кадрах. Используйте [ws_key] в заголовке Sec-WebSocket-Key.</string>
     <string name="validation_ssh_payload">Недопустимый SSH Payload или превышен размер 16 КиБ.</string>
     <string name="ssh_payload_target_host">Хост назначения Payload (необязательно)</string>
     <string name="ssh_payload_target_host_help">Хост, указанный в запросе CONNECT. Оставьте пустым, чтобы использовать хост профиля.</string>
