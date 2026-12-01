@@ -345,7 +345,7 @@ object ConfigTransfer {
                 privateKey = proxy.limitedString("privateKey", 64 * 1024),
                 sshProfile = enumValue(proxy.optString("sshProfile"), SshProfile.DEFAULT),
                 sshPayload = proxy.limitedString("sshPayload", 16 * 1024),
-                sshPayloadMode = proxy.optString("sshPayloadMode", "HTTP").takeIf { it == "HTTP" || it == "DIRECT" } ?: "HTTP",
+                sshPayloadMode = proxy.optString("sshPayloadMode", "HTTP").takeIf { it == "HTTP" || it == "DIRECT" || it == "WEBSOCKET" } ?: "HTTP",
                 sshPayloadTargetHost = proxy.limitedString("sshPayloadTargetHost", 253),
                 sshPayloadTargetPort = proxy.optInt("sshPayloadTargetPort", 0).takeIf { it in 0..65535 } ?: 0,
                 trustedHostKey = proxy.limitedString("trustedHostKey", 256),
