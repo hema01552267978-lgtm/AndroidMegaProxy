@@ -436,7 +436,10 @@ internal fun ProfileEditorScreen(activity: Activity, profileId: String?, onBack:
                       config.sshPayloadMode == "DIRECT",
                       stringResource(R.string.ssh_payload_direct_title),
                       stringResource(R.string.ssh_payload_direct_help),
-                    ) { direct -> updateConfig(config.copy(sshPayloadMode = if (direct) "DIRECT" else "HTTP")) }
+                    ) { direct -> updateConfig(config.copy(sshPayloadMode = if (direct) "DIRECT" else if (config.sshPayloadMode == "DIRECT") "HTTP" else config.sshPayloadMode)) }
+                  }
+                  item {
+                    SettingSwitchRow(config.sshPayloadMode == "WEBSOCKET", stringResource(R.string.ssh_payload_websocket_title), stringResource(R.string.ssh_payload_websocket_help)) { websocket -> updateConfig(config.copy(sshPayloadMode = if (websocket) "WEBSOCKET" else if (config.sshPayloadMode == "WEBSOCKET") "HTTP" else config.sshPayloadMode)) }
                   }
                   item {
                     OutlinedTextField(config.privateKey, { value -> acceptText(value, 64 * 1024) { updateConfig(config.withSshKey(it, jump = false)) } }, label = { FieldLabel(stringResource(R.string.private_key_optional)) }, supportingText = { Text(stringResource(R.string.private_key_format_hint)) }, minLines = 3, visualTransformation = PasswordVisualTransformation(), modifier = Modifier.fillMaxWidth().revealOnKeyboard())
