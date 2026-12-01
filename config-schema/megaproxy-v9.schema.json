@@ -185,13 +185,13 @@
         "sshPayload": {
           "type": "string",
           "maxLength": 16384,
-          "description": "Optional SSH pre-handshake payload template. Supports [method], [host], [port], [host_port], [protocol], [ssh], [crlf], [cr], [lf], [lfcr], [ua], [split], and [delay_split]."
+          "description": "Optional SSH pre-handshake payload template. Supports [method], [host], [port], [host_port], [protocol], [ssh], [crlf], [cr], [lf], [lfcr], [ua], [ws_key], [split], and [delay_split]."
         },
         "sshPayloadMode": {
           "type": "string",
-          "enum": ["HTTP", "DIRECT"],
+          "enum": ["HTTP", "DIRECT", "WEBSOCKET"],
           "default": "HTTP",
-          "description": "HTTP requires a successful 200 response; DIRECT sends the payload and skips response parsing."
+          "description": "HTTP requires a successful 200 response; DIRECT sends the payload and skips response parsing; WEBSOCKET performs an RFC 6455 upgrade and frames SSH data."
         },
         "sshPayloadTargetHost": {
           "type": "string",
