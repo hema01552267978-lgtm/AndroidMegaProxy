@@ -162,19 +162,19 @@ func (c *websocketSSHConn) readFrame() (byte, bool, []byte, error) {
 	n := uint64(h[1] & 0x7f)
 	if n == 126 {
 		var b [2]byte
-		if _, err := io.ReadFull(c.reader, b[:]); err != nil { return 0, nil, err }
+		if _, err := io.ReadFull(c.reader, b[:]); err != nil { return 0, false, nil, err }
 		n = uint64(binary.BigEndian.Uint16(b[:]))
 	} else if n == 127 {
 		var b [8]byte
-		if _, err := io.ReadFull(c.reader, b[:]); err != nil { return 0, nil, err }
+		if _, err := io.ReadFull(c.reader, b[:]); err != nil { return 0, false, nil, err }
 		n = binary.BigEndian.Uint64(b[:])
-		if n>>63 != 0 { return 0, nil, errors.New("invalid WebSocket frame length") }
+		if n>>63 != 0 { return 0, false, nil, errors.New("invalid WebSocket frame length") }
 	}
-	if n > 16*1024*1024 { return 0, nil, errors.New("WebSocket frame exceeds 16 MiB") }
+	if n > 16*1024*1024 { return 0, false, nil, errors.New("WebSocket frame exceeds 16 MiB") }
 	var mask [4]byte
-	if masked { if _, err := io.ReadFull(c.reader, mask[:]); err != nil { return 0, nil, err } }
+	if masked { if _, err := io.ReadFull(c.reader, mask[:]); err != nil { return 0, false, nil, err } }
 	payload := make([]byte, int(n))
-	if _, err := io.ReadFull(c.reader, payload); err != nil { return 0, nil, err }
+	if _, err := io.ReadFull(c.reader, payload); err != nil { return 0, false, nil, err }
 	if masked { for i := range payload { payload[i] ^= mask[i&3] } }
 	return opcode, h[0]&0x80 != 0, payload, nil
 }
