@@ -6,6 +6,8 @@ import android.net.VpnService
 import android.os.Build
 import android.os.SystemClock
 import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.uiautomator.UiScrollable
+import androidx.test.uiautomator.UiSelector
 import net.megaproxy487.model.FailoverMode
 import net.megaproxy487.model.TlsProfile
 import net.megaproxy487.model.ProxyType
@@ -210,6 +212,10 @@ class VpnDeviceTest : DeviceTestBase() {
                         it.tcpRttMillis == null && it.tcpRetransmits == null
                 } == true
             }
+            // The redesigned dashboard places connection metrics below the fold.
+            val quicRtt = UiScrollable(UiSelector().scrollable(true))
+                .scrollIntoView(UiSelector().text(text(R.string.quic_rtt)))
+            assertNotNull("QUIC RTT metric is not reachable on the dashboard", quicRtt)
             appNode(androidx.test.uiautomator.By.text(text(R.string.quic_rtt)))
             await("HTTP/3 badge did not update") { VpnRuntimeState.transportProtocol.value == VpnTransportProtocol.HTTP_3 }
             click(R.string.disconnect)
@@ -525,7 +531,9 @@ class VpnDeviceTest : DeviceTestBase() {
         await("JNI startup did not reach SSH fixture") {
             device.executeShellCommand("ls ${argument("sshAccepted")}").trim() == argument("sshAccepted")
         }
-        assertEquals(VpnConnectionState.CONNECTING, VpnRuntimeState.connection.value)
+        await("VPN did not remain in the SSH handshake state") {
+            VpnRuntimeState.connection.value == VpnConnectionState.CONNECTING
+        }
         ProxyVpnService.stop(context)
         stopped()
         device.executeShellCommand("touch ${argument("sshRelease")}")

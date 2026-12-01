@@ -50,14 +50,30 @@ abstract class DeviceTestBase {
         return result
     }
     protected fun click(id: Int) {
-        // Runtime state can arrive before Compose commits the matching accessibility tree.
+        // Dashboard's primary action is labelled "Connect now" after the redesign.
+        val labels = when (id) {
+            R.string.connect -> listOf(text(R.string.dashboard_connect_now), text(id))
+            R.string.disconnect -> listOf(text(R.string.reconnect), text(R.string.reconnect_now), text(id))
+            else -> listOf(text(id))
+        }
         device.waitForIdle()
-        if (!device.wait(Until.hasObject(By.text(text(id))), 10_000)) {
-            device.findObject(UiSelector().scrollable(true)).let {
-                if (it.exists()) UiScrollable(UiSelector().scrollable(true)).scrollIntoView(UiSelector().text(text(id)))
+        var selector = labels.asSequence()
+            .map(By::text)
+            .firstOrNull { device.wait(Until.hasObject(it), 10_000) }
+        if (selector == null) {
+            val scrollable = device.findObject(UiSelector().scrollable(true))
+            if (scrollable.exists()) {
+                for (label in labels) {
+                    val found = UiScrollable(UiSelector().scrollable(true))
+                        .scrollIntoView(UiSelector().text(label))
+                    if (found != null) {
+                        selector = By.text(label)
+                        break
+                    }
+                }
             }
         }
-        appNode(By.text(text(id))).click()
+        appNode(selector ?: By.text(labels.first())).click()
     }
     protected fun io(block: () -> Unit) = runBlocking { withContext(ConfigIoDispatcher) { block() } }
     protected fun saved() {

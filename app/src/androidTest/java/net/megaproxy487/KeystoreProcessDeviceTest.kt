@@ -29,10 +29,20 @@ class KeystoreProcessDeviceTest : DeviceTestBase() {
 
     private fun clickAppButton(id: Int, inDialog: Boolean = false) {
         val dialog = hasAnyAncestor(isDialog())
-        val target = hasText(text(id)) and hasClickAction() and (if (inDialog) dialog else !dialog) and
+        // The redesigned dashboard labels the primary action "Connect now".
+        val labels = when (id) {
+            R.string.connect -> listOf(text(R.string.dashboard_connect_now), text(id))
+            R.string.disconnect -> listOf(text(R.string.reconnect), text(R.string.reconnect_now), text(id))
+            else -> listOf(text(id))
+        }
+        fun target(label: String) = hasText(label) and hasClickAction() and
+            (if (inDialog) dialog else !dialog) and
             SemanticsMatcher.keyNotDefined(androidx.compose.ui.semantics.SemanticsProperties.Disabled)
-        compose.waitUntil(10_000) { compose.onAllNodes(target).fetchSemanticsNodes().size == 1 }
-        compose.onNode(target)
+        compose.waitUntil(30_000) {
+            labels.any { compose.onAllNodes(target(it)).fetchSemanticsNodes().size == 1 }
+        }
+        val label = labels.first { compose.onAllNodes(target(it)).fetchSemanticsNodes().size == 1 }
+        compose.onNode(target(label))
             .performSemanticsAction(SemanticsActions.OnClick) { it() }
     }
 

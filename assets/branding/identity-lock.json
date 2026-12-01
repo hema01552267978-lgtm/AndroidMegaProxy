@@ -12,7 +12,8 @@
     "LICENSE": "a2010f343487d3f7618affe54f789f5487602331c0a8d03f49e9a7c547cf0499"
   },
   "local_sources": {
-    "docs/assets/get-it-on-github.svg": "a3463008b42db57aede368deb5cfb5d4b137c318f04d8fead00118bc64263693"
+    "docs/assets/get-it-on-github.svg": "a3463008b42db57aede368deb5cfb5d4b137c318f04d8fead00118bc64263693",
+    "app/src/main/res/drawable-xxhdpi/elmalo3n_background.png": "ba63cb58ba87cb350b68dffb7de34950858c5a85a8d3d8413c43596deb3216b2"
   },
   "outputs": {
     "app/src/main/res/drawable-hdpi/ic_vpn_notification.png": "68a85aaee7e25183e54dab83755d5bd502941bfd77b73c99ed866a32b93a9fb3",

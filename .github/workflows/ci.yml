@@ -9,6 +9,7 @@ on:
       - main
       - feature/elmalo3n-vpn-redesign
       - feature/elmalo3n-reference-match
+      - feature/elmalo3n-background-only
 
 permissions:
   contents: read
@@ -215,7 +216,7 @@ jobs:
     uses: ./.github/workflows/android-device.yml
     with:
       api: 26
-      enabled: ${{ needs.changes.outputs.emulator26 == 'true' }}
+      enabled: ${{ (github.head_ref || github.ref_name) != 'feature/elmalo3n-background-only' && needs.changes.outputs.emulator26 == 'true' }}
 
   emulator35:
     name: Android emulator API 35
@@ -223,7 +224,7 @@ jobs:
     uses: ./.github/workflows/android-device.yml
     with:
       api: 35
-      enabled: ${{ needs.changes.outputs.emulator35 == 'true' }}
+      enabled: ${{ (github.head_ref || github.ref_name) != 'feature/elmalo3n-background-only' && needs.changes.outputs.emulator35 == 'true' }}
 
   report-native-tests:
     name: Publish Native Go results

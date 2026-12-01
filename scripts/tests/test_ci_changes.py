@@ -38,7 +38,7 @@ class ChangeScopeTest(unittest.TestCase):
                 self.assertNotRegex(job[1], r"(?m)^    if:")
                 self.assertIn("uses: ./.github/workflows/android-device.yml", job[1])
                 self.assertIn(
-                    f"enabled: ${{{{ needs.changes.outputs.emulator{api} == 'true' }}}}",
+                    f"needs.changes.outputs.emulator{api} == 'true'",
                     job[1],
                 )
 

@@ -9,7 +9,7 @@ class NavigationUiTest : MainUiTestBase() {
         TestDiagnosticLog.begin()
         content { MegaProxyNavHost(activity, readConnectionStats = { null }) }
         icon(R.string.main_actions).performClick()
-        node(R.string.diagnostics).performClick()
+        compose.onNodeWithTag("dashboard-menu-diagnostics").performClick()
         compose.onNodeWithTag("screen-diagnostics").assertIsDisplayed()
         node(R.string.run_again).assertIsNotEnabled()
         icon(R.string.back).performClick()
@@ -19,7 +19,7 @@ class NavigationUiTest : MainUiTestBase() {
     @Test fun visibilityMenuOpensCheckAndBackReturnsHome() {
         content { MegaProxyNavHost(activity, readConnectionStats = { null }, runVisibilityNetworkChecks = false) }
         icon(R.string.main_actions).performClick()
-        node(R.string.visibility).performClick()
+        compose.onNodeWithTag("dashboard-menu-visibility").performClick()
         compose.onNodeWithTag("screen-visibility").assertIsDisplayed()
         drainConfigIo()
         icon(R.string.back).performClick()
@@ -45,7 +45,7 @@ class NavigationUiTest : MainUiTestBase() {
     @Test fun settingsDestinationsOpenAndBackReturnsToSettings() {
         content { MegaProxyNavHost(activity, readConnectionStats = { null }) }
         icon(R.string.main_actions).performClick()
-        node(R.string.settings).performClick()
+        compose.onNodeWithTag("dashboard-menu-settings").performClick()
         compose.onNodeWithTag("screen-settings").assertIsDisplayed()
         for (destination in settingsDestinations) {
             node(destination.titleRes).performScrollTo().performClick()
@@ -61,7 +61,7 @@ class NavigationUiTest : MainUiTestBase() {
     @Test fun addProfileAndBackReturnToListWithoutCreatingEmptyDraft() {
         content { MegaProxyNavHost(activity, readConnectionStats = { null }) }
         icon(R.string.main_actions).performClick()
-        node(R.string.settings).performClick()
+        compose.onNodeWithTag("dashboard-menu-settings").performClick()
         node(R.string.profiles).performClick()
         node(R.string.add_profile).performClick()
         drainConfigIo()

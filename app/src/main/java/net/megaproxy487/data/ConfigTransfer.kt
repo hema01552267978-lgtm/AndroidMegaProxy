@@ -270,6 +270,10 @@ object ConfigTransfer {
             put("preferHttp3", profile.config.preferHttp3)
             if (profile.config.type == ProxyType.HTTPS) put("knockHost", profile.config.authProbeHost.trim())
             put("sshProfile", profile.config.sshProfile.name)
+            if (profile.config.sshPayload.isNotEmpty()) put("sshPayload", profile.config.sshPayload)
+            put("sshPayloadMode", profile.config.sshPayloadMode)
+            if (profile.config.sshPayloadTargetHost.isNotBlank()) put("sshPayloadTargetHost", profile.config.sshPayloadTargetHost.trim())
+            if (profile.config.sshPayloadTargetPort != 0) put("sshPayloadTargetPort", profile.config.sshPayloadTargetPort)
             put("trustedHostKey", profile.config.trustedHostKey)
             put("acceptAnyHostKey", profile.config.acceptAnyHostKey)
             if (profile.config.type.hasJump) put("jump", JSONObject().apply {
@@ -340,6 +344,10 @@ object ConfigTransfer {
                 password = proxy.limitedString("password", 16_384),
                 privateKey = proxy.limitedString("privateKey", 64 * 1024),
                 sshProfile = enumValue(proxy.optString("sshProfile"), SshProfile.DEFAULT),
+                sshPayload = proxy.limitedString("sshPayload", 16 * 1024),
+                sshPayloadMode = proxy.optString("sshPayloadMode", "HTTP").takeIf { it == "HTTP" || it == "DIRECT" || it == "WEBSOCKET" } ?: "HTTP",
+                sshPayloadTargetHost = proxy.limitedString("sshPayloadTargetHost", 253),
+                sshPayloadTargetPort = proxy.optInt("sshPayloadTargetPort", 0).takeIf { it in 0..65535 } ?: 0,
                 trustedHostKey = proxy.limitedString("trustedHostKey", 256),
                 acceptAnyHostKey = proxy.optBoolean("acceptAnyHostKey", false),
                 jumpHost = jump?.limitedString("host", 253).orEmpty(),

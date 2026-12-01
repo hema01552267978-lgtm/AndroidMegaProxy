@@ -161,9 +161,14 @@
     <string name="accept_any_key">Accept any key</string>
     <string name="ssh_host_key_changed">SSH host key changed</string>
     <string name="trust_ssh_host_key">Trust SSH host key?</string>
-    <string name="ssh_changed_key_warning">The %1$s host key changed. This may indicate an attack. Verify the fingerprint through a trusted channel before replacing it.\n\n</string>
-    <string name="ssh_first_connection_warning">This is the first connection to the %1$s SSH host. Verify its fingerprint through a trusted channel.\n\n</string>
-    <string name="ssh_key_details">Algorithm: %1$s\nFingerprint: %2$s</string>
+    <string name="ssh_changed_key_warning">The %1$s host key changed. This may indicate an attack. Verify the fingerprint through a trusted channel before replacing it.
+
+</string>
+    <string name="ssh_first_connection_warning">This is the first connection to the %1$s SSH host. Verify its fingerprint through a trusted channel.
+
+</string>
+    <string name="ssh_key_details">Algorithm: %1$s
+Fingerprint: %2$s</string>
     <string name="replace_trusted_key">Replace trusted key</string>
     <string name="trust_and_connect">Trust and connect</string>
     <string name="replace_and_test">Replace and test</string>
@@ -202,6 +207,7 @@
     <string name="open_always_on_settings">Open Android VPN settings</string>
     <string name="https_fingerprint">HTTPS fingerprint</string>
     <string name="https_tls_ja3_profile">TLS fingerprint</string>
+    <string name="tls_fingerprint">TLS fingerprint</string>
     <string name="default_fingerprint_description">Default uses a browser fingerprint chosen by MegaProxy.</string>
     <string name="ja3_format">JA3: version,ciphers,extensions,groups,points</string>
     <string name="ssh_fingerprint">SSH fingerprint</string>
@@ -646,4 +652,14 @@
     <string name="dashboard_rate">Rate</string>
     <string name="dashboard_developer_contact">Contact developer</string>
     <string name="dashboard_diagnostic_log">Diagnostic log</string>
+    <string name="ssh_payload_title">SSH Payload</string>
+    <string name="ssh_payload_help">Optional request sent before the SSH handshake. Supports [method], [host], [port], [host_port], [protocol], [crlf], [cr], [lf], [lfcr], [ssh], and [ua]. Leave empty for a direct SSH connection.</string>
+    <string name="ssh_payload_direct_title">Direct / Dropbear mode</string>
+    <string name="ssh_payload_direct_help">Send the payload and skip the HTTP 200 response check.</string>
+    <string name="ssh_payload_websocket_title">SSH over WebSocket</string>
+    <string name="ssh_payload_websocket_help">Perform a real WebSocket upgrade and carry SSH data in masked binary frames. Use [ws_key] in the Sec-WebSocket-Key header.</string>
+    <string name="validation_ssh_payload">SSH Payload is invalid or exceeds 16 KiB.</string>
+    <string name="ssh_payload_target_host">Payload destination host (optional)</string>
+    <string name="ssh_payload_target_host_help">The host requested by CONNECT. Leave blank to use the profile host.</string>
+    <string name="ssh_payload_target_port">Payload destination port (0 = profile port)</string>
 </resources>
