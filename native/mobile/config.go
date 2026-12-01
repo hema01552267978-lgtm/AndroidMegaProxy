@@ -163,7 +163,7 @@ func parseConfig(raw string) (config, error) {
 	if c.SSHPayloadMode == "" { c.SSHPayloadMode = "HTTP" }
 	if c.SSHPayloadTargetHost != "" && !validProxyHost(strings.TrimSpace(c.SSHPayloadTargetHost)) { return c, errors.New("invalid SSH payload target host") }
 	if c.SSHPayloadTargetPort < 0 || c.SSHPayloadTargetPort > 65535 { return c, errors.New("invalid SSH payload target port") }
-	if c.SSHPayloadMode != "HTTP" && c.SSHPayloadMode != "DIRECT" {
+	if c.SSHPayloadMode != "HTTP" && c.SSHPayloadMode != "DIRECT" && c.SSHPayloadMode != "WEBSOCKET" {
 		return c, errors.New("invalid SSH payload mode")
 	}
 	if c.SSHAuthMode == "" {
