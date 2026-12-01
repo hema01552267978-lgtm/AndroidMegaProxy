@@ -3,10 +3,10 @@ package mobile
 import (
 	"bufio"
 	"context"
+	"fmt"
 	"io"
 	"net"
 	"net/http"
-	"fmt"
 	"strings"
 	"testing"
 	"time"
