@@ -125,7 +125,7 @@ data class ProxyConfig(
         type.isHttpProxy && password.isBlank() -> R.string.validation_basic_password
         type.isSsh && username.isBlank() -> R.string.validation_ssh_username
         sshPayload.length > 16 * 1024 -> R.string.validation_ssh_payload
-        sshPayloadMode !in setOf("HTTP", "DIRECT") -> R.string.validation_ssh_payload
+        sshPayloadMode !in setOf("HTTP", "DIRECT", "WEBSOCKET") -> R.string.validation_ssh_payload
         sshPayloadTargetHost.isNotBlank() && !validProxyHost(sshPayloadTargetHost.trim()) -> R.string.validation_ssh_payload
         sshPayloadTargetPort !in 0..65535 -> R.string.validation_ssh_payload
         type == ProxyType.SOCKS5 && ((username.isEmpty() != password.isEmpty()) ||
