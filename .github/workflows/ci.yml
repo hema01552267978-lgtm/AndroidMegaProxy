@@ -9,6 +9,7 @@ on:
       - main
       - feature/elmalo3n-vpn-redesign
       - feature/elmalo3n-reference-match
+      - feature/elmalo3n-background-only
 
 permissions:
   contents: read
