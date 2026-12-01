@@ -656,6 +656,8 @@ Fingerprint: %2$s</string>
     <string name="ssh_payload_help">Optional request sent before the SSH handshake. Supports [method], [host], [port], [host_port], [protocol], [crlf], [cr], [lf], [lfcr], [ssh], and [ua]. Leave empty for a direct SSH connection.</string>
     <string name="ssh_payload_direct_title">Direct / Dropbear mode</string>
     <string name="ssh_payload_direct_help">Send the payload and skip the HTTP 200 response check.</string>
+    <string name="ssh_payload_websocket_title">SSH over WebSocket</string>
+    <string name="ssh_payload_websocket_help">Perform a real WebSocket upgrade and carry SSH data in masked binary frames. Use [ws_key] in the Sec-WebSocket-Key header.</string>
     <string name="validation_ssh_payload">SSH Payload is invalid or exceeds 16 KiB.</string>
     <string name="ssh_payload_target_host">Payload destination host (optional)</string>
     <string name="ssh_payload_target_host_help">The host requested by CONNECT. Leave blank to use the profile host.</string>
