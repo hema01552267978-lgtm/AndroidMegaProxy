@@ -118,3 +118,8 @@ func TestBasicAuthRejectsColonInUsernamesButOtherProtocolsAllowIt(t *testing.T) 
 		}
 	}
 }
+
+func TestParseConfigAcceptsWebSocketSSHPayloadMode(t *testing.T) {
+	_, err := parseConfig(`{"type":"SSH","host":"ssh.example","port":80,"username":"user","password":"pass","dohUrl":"https://dns.google/dns-query","sshPayloadMode":"WEBSOCKET","sshPayload":"GET / HTTP/1.1[crlf]Host: [host][crlf]Upgrade: websocket[crlf]Connection: Upgrade[crlf]Sec-WebSocket-Key: [ws_key][crlf][crlf]"}`)
+	if err != nil { t.Fatalf("WebSocket SSH payload config rejected: %v", err) }
+}
