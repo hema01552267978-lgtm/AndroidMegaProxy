@@ -1,9 +1,12 @@
 package mobile
 
 import (
+	"bufio"
 	"context"
 	"io"
 	"net"
+	"net/http"
+	"fmt"
 	"strings"
 	"testing"
 	"time"
@@ -51,6 +54,51 @@ func TestInjectSSHPayloadRejectsNon200(t *testing.T) {
 	cfg := config{Host:"ssh.example", Port:22, SSHPayload:"CONNECT [host_port] HTTP/1.0[crlf][crlf]", SSHPayloadMode:"HTTP"}
 	if _, err := injectSSHPayload(context.Background(), client, cfg, nil); err == nil || !strings.Contains(err.Error(), "407") {
 		t.Fatalf("expected HTTP 407 rejection, got %v", err)
+	}
+}
+
+func TestInjectSSHPayloadWebSocketUpgradeAndBinaryFrames(t *testing.T) {
+	client, server := net.Pipe()
+	defer client.Close()
+	defer server.Close()
+	serverErr := make(chan error, 1)
+	go func() {
+		reader := bufio.NewReader(server)
+		req, err := http.ReadRequest(reader)
+		if err != nil { serverErr <- err; return }
+		key := req.Header.Get("Sec-WebSocket-Key")
+		if key == "" { serverErr <- io.ErrUnexpectedEOF; return }
+		response := "HTTP/1.1 101 Switching Protocols\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Accept: " + websocketAccept(key) + "\\r\\n\\r\\n"
+		if _, err := io.WriteString(server, response); err != nil { serverErr <- err; return }
+		serverSide := &websocketSSHConn{Conn: server, reader: reader}
+		opcode, fin, payload, err := serverSide.readFrame()
+		if err != nil { serverErr <- err; return }
+		if opcode != 2 || !fin || string(payload) != "SSH client bytes" {
+			serverErr <- fmt.Errorf("unexpected client frame opcode=%d fin=%v payload=%q", opcode, fin, payload)
+			return
+		}
+		message := []byte("SSH server bytes")
+		frame := append([]byte{0x82, byte(len(message))}, message...)
+		if err := writeAll(server, frame); err != nil { serverErr <- err; return }
+		serverErr <- nil
+	}()
+	cfg := config{
+		Host: "us1.sshws.net", Port: 80,
+		SSHPayloadMode: "WEBSOCKET",
+		SSHPayload: "GET / HTTP/1.1[crlf]Host: [host][crlf]Upgrade: websocket[crlf]Connection: Upgrade[crlf]Sec-WebSocket-Key: [ws_key][crlf]Sec-WebSocket-Version: 13[crlf][crlf]",
+	}
+	conn, err := injectSSHPayload(context.Background(), client, cfg, nil)
+	if err != nil { t.Fatal(err) }
+	if _, err := conn.Write([]byte("SSH client bytes")); err != nil { t.Fatal(err) }
+	got := make([]byte, len("SSH server bytes"))
+	if _, err := io.ReadFull(conn, got); err != nil { t.Fatal(err) }
+	if string(got) != "SSH server bytes" { t.Fatalf("server payload = %q", got) }
+	if err := <-serverErr; err != nil { t.Fatal(err) }
+}
+
+func TestWebSocketPayloadRequiresUpgradeHeaders(t *testing.T) {
+	if _, _, err := websocketPayloadKey("GET / HTTP/1.1\\r\\nHost: example\\r\\n\\r\\n", "dGhlIHNhbXBsZSBub25jZQ=="); err == nil {
+		t.Fatal("payload without WebSocket upgrade headers was accepted")
 	}
 }
 
