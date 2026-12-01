@@ -68,7 +68,7 @@ func TestInjectSSHPayloadWebSocketUpgradeAndBinaryFrames(t *testing.T) {
 		if err != nil { serverErr <- err; return }
 		key := req.Header.Get("Sec-WebSocket-Key")
 		if key == "" { serverErr <- io.ErrUnexpectedEOF; return }
-		response := "HTTP/1.1 101 Switching Protocols\\r\\nUpgrade: websocket\\r\\nConnection: Upgrade\\r\\nSec-WebSocket-Accept: " + websocketAccept(key) + "\\r\\n\\r\\n"
+		response := "HTTP/1.1 101 Switching Protocols\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nSec-WebSocket-Accept: " + websocketAccept(key) + "\r\n\r\n"
 		if _, err := io.WriteString(server, response); err != nil { serverErr <- err; return }
 		serverSide := &websocketSSHConn{Conn: server, reader: reader}
 		opcode, fin, payload, err := serverSide.readFrame()
@@ -97,7 +97,7 @@ func TestInjectSSHPayloadWebSocketUpgradeAndBinaryFrames(t *testing.T) {
 }
 
 func TestWebSocketPayloadRequiresUpgradeHeaders(t *testing.T) {
-	if _, _, err := websocketPayloadKey("GET / HTTP/1.1\\r\\nHost: example\\r\\n\\r\\n", "dGhlIHNhbXBsZSBub25jZQ=="); err == nil {
+	if _, _, err := websocketPayloadKey("GET / HTTP/1.1\r\nHost: example\r\n\r\n", "dGhlIHNhbXBsZSBub25jZQ=="); err == nil {
 		t.Fatal("payload without WebSocket upgrade headers was accepted")
 	}
 }
