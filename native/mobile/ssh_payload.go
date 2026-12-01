@@ -153,10 +153,10 @@ func writeAll(w io.Writer, p []byte) error {
 	return nil
 }
 
-func (c *websocketSSHConn) readFrame() (byte, []byte, error) {
+func (c *websocketSSHConn) readFrame() (byte, bool, []byte, error) {
 	var h [2]byte
-	if _, err := io.ReadFull(c.reader, h[:]); err != nil { return 0, nil, err }
-	if h[0]&0x70 != 0 { return 0, nil, errors.New("unsupported WebSocket RSV bits") }
+	if _, err := io.ReadFull(c.reader, h[:]); err != nil { return 0, false, nil, err }
+	if h[0]&0x70 != 0 { return 0, false, nil, errors.New("unsupported WebSocket RSV bits") }
 	opcode := h[0] & 0x0f
 	masked := h[1]&0x80 != 0
 	n := uint64(h[1] & 0x7f)
@@ -176,26 +176,24 @@ func (c *websocketSSHConn) readFrame() (byte, []byte, error) {
 	payload := make([]byte, int(n))
 	if _, err := io.ReadFull(c.reader, payload); err != nil { return 0, nil, err }
 	if masked { for i := range payload { payload[i] ^= mask[i&3] } }
-	return opcode, payload, nil
+	return opcode, h[0]&0x80 != 0, payload, nil
 }
 
 func (c *websocketSSHConn) Read(p []byte) (int, error) {
 	c.readMu.Lock()
 	defer c.readMu.Unlock()
 	for len(c.readBuf) == 0 {
-		opcode, payload, err := c.readFrame()
+		opcode, fin, payload, err := c.readFrame()
 		if err != nil { return 0, err }
 		switch opcode {
 		case 0x0:
 			if c.fragmentOpcode == 0 { return 0, errors.New("unexpected WebSocket continuation frame") }
 			c.fragment = append(c.fragment, payload...)
 			if len(c.fragment) > 16*1024*1024 { return 0, errors.New("fragmented WebSocket message exceeds 16 MiB") }
-			// FIN is read from the frame header; continuation payloads are reassembled below.
-			c.readBuf = c.fragment
-			c.fragment = nil
-			c.fragmentOpcode = 0
+			if fin { c.readBuf = c.fragment; c.fragment = nil; c.fragmentOpcode = 0 }
 		case 0x1, 0x2:
-			c.readBuf = payload
+			if c.fragmentOpcode != 0 { return 0, errors.New("interleaved fragmented WebSocket messages") }
+			if fin { c.readBuf = payload } else { c.fragmentOpcode = opcode; c.fragment = append(c.fragment[:0], payload...) }
 		case 0x8:
 			return 0, io.EOF
 		case 0x9:
@@ -229,8 +227,6 @@ func (c *websocketSSHConn) Close() error {
 }
 func (c *websocketSSHConn) CloseRead() error { return closeConnRead(c.Conn) }
 func (c *websocketSSHConn) CloseWrite() error { return closeConnWrite(c.Conn) }
-
-func (c *websocketSSHConn) ReadMessageForTest() {}
 
 func injectWebSocketPayload(ctx context.Context, conn net.Conn, payload string, reporter Reporter) (net.Conn, error) {
 	var keyBytes [16]byte
