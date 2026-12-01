@@ -54,11 +54,11 @@ func writePayloadParts(ctx context.Context, conn net.Conn, payload string) error
 		at, marker := splitAt, split
 		if delayedAt >= 0 && (at < 0 || delayedAt < at) { at, marker = delayedAt, delayed }
 		if at < 0 {
-			if _, err := io.WriteString(conn, payload); err != nil { return fmt.Errorf("write SSH payload: %w", err) }
+			if err := writeAll(conn, []byte(payload)); err != nil { return fmt.Errorf("write SSH payload: %w", err) }
 			break
 		}
 		if at > 0 {
-			if _, err := io.WriteString(conn, payload[:at]); err != nil { return fmt.Errorf("write SSH payload: %w", err) }
+			if err := writeAll(conn, []byte(payload[:at])); err != nil { return fmt.Errorf("write SSH payload: %w", err) }
 		}
 		payload = payload[at+len(marker):]
 		if marker == delayed {
